@@ -7,6 +7,9 @@ import StaffManagement from './pages/StaffManagement'
 import BranchNetworkPage from './pages/BranchNetworkPage'
 import ProductCataloguePage from './pages/ProductCataloguePage'
 import ProductInventoryDetailsPage from './pages/ProductInventoryDetailsPage'
+import UnitTrackingPage from './pages/UnitTrackingPage'
+import SettingsPage from './pages/SettingsPage'
+import ModulePage from './pages/ModulePage'
 
 import DashboardLayout from './layout/DashboardLayout'
 import ProtectedRoute from './auth/ProtectedRoute'
@@ -102,6 +105,24 @@ export default function App() {
           <Route
             path="/dashboard/products"
             element={<ProductCataloguePage />}
+          />
+
+          {/* Unit tracking: stock in cartons and bags */}
+          <Route
+            path="/dashboard/units"
+            element={<UnitTrackingPage />}
+          />
+
+          {/* Settings and profile */}
+          <Route
+            path="/dashboard/settings"
+            element={<SettingsPage />}
+          />
+
+          {/* Modules that are not built yet */}
+          <Route
+            path="/dashboard/modules/:moduleKey"
+            element={<ModulePage />}
           />
         </Route>
       </Route>

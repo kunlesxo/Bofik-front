@@ -2,154 +2,26 @@
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Activity,
-  BarChart3,
   Bell,
-  Boxes,
-  Building2,
-  Package,
   ChevronDown,
   ChevronRight,
   CircleHelp,
-  ClipboardList,
-  CreditCard,
-  FileText,
-  LayoutDashboard,
   LogOut,
   Menu,
   Search,
   ShieldCheck,
-  ShoppingCart,
-  Truck,
-  Users,
-  Wallet,
-  Warehouse,
   X,
-  type LucideIcon,
 } from 'lucide-react'
 
 import { logout } from '../auth/auth'
 import { getMyStaffProfile, type StaffProfile } from '../api/profile'
-
-type NavigationItem = {
-  label: string
-  icon: LucideIcon
-  section: string
-  path?: string
-}
-
-type NavigationGroup = {
-  title: string
-  items: NavigationItem[]
-}
-
-const executiveNavigation: NavigationGroup[] = [
-  {
-    title: 'EXECUTIVE',
-    items: [
-      {
-        label: 'Executive overview',
-        icon: LayoutDashboard,
-        section: 'executive-overview',
-        path: '/dashboard',
-      },
-      {
-        label: 'Business performance',
-        icon: BarChart3,
-        section: 'business-performance',
-      },
-    ],
-  },
-  {
-    title: 'BUSINESS OPERATIONS',
-    items: [
-      {
-        label: 'Sales & orders',
-        icon: ShoppingCart,
-        section: 'sales-orders',
-      },
-      {
-        label: 'Products',
-        icon: Package,
-        section: 'products',
-        path: '/dashboard/products',
-      },
-      {
-        label: 'Inventory',
-        icon: Boxes,
-        section: 'inventory',
-        path: '/dashboard/inventory',
-      },
-      {
-        label: 'Warehouses',
-        icon: Warehouse,
-        section: 'warehouses',
-      },
-      {
-        label: 'Branches',
-        icon: Building2,
-        section: 'branches',
-        path: '/dashboard/branches',
-      },
-      {
-        label: 'Merchants',
-        icon: Users,
-        section: 'merchants',
-      },
-      {
-        label: 'Procurement',
-        icon: ClipboardList,
-        section: 'procurement',
-      },
-      {
-        label: 'Deliveries',
-        icon: Truck,
-        section: 'deliveries',
-      },
-    ],
-  },
-  {
-    title: 'FINANCIAL CONTROL',
-    items: [
-      {
-        label: 'Payments',
-        icon: CreditCard,
-        section: 'payments',
-      },
-      {
-        label: 'Accounting',
-        icon: Wallet,
-        section: 'accounting',
-      },
-      {
-        label: 'Financial reports',
-        icon: FileText,
-        section: 'financial-reports',
-      },
-    ],
-  },
-  {
-    title: 'PEOPLE & GOVERNANCE',
-    items: [
-      {
-        label: 'Staff & departments',
-        icon: ShieldCheck,
-        section: 'staff',
-        path: '/dashboard/staff',
-      },
-      {
-        label: 'Activity & handovers',
-        icon: Activity,
-        section: 'activity',
-      },
-      {
-        label: 'Notifications',
-        icon: Bell,
-        section: 'notifications',
-      },
-    ],
-  },
-]
+import {
+  departmentFor,
+  isKnownModule,
+  isNavItemActive,
+  MODULES,
+  navigationFor,
+} from '../dashboards/config/departments'
 
 function getInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -162,7 +34,7 @@ function getInitials(name: string) {
     .join('')
 }
 
-function getPageTitle(pathname: string, isDirector: boolean) {
+function getPageTitle(pathname: string, profile: StaffProfile): string {
   if (pathname.startsWith('/dashboard/inventory')) {
     return 'Inventory Management'
   }
@@ -179,11 +51,25 @@ function getPageTitle(pathname: string, isDirector: boolean) {
     return 'Product Catalogue'
   }
 
-  if (pathname === '/dashboard') {
-    return isDirector ? 'Executive workspace' : 'Bofik workspace'
+  if (pathname === '/dashboard/units') {
+    return 'Unit tracking'
   }
 
-  return isDirector ? 'Executive workspace' : 'Bofik workspace'
+  if (pathname === '/dashboard/settings') {
+    return 'Settings and profile'
+  }
+
+  const moduleMatch = /^\/dashboard\/modules\/([^/]+)$/.exec(pathname)
+
+  if (moduleMatch && isKnownModule(moduleMatch[1])) {
+    return MODULES[moduleMatch[1]].title
+  }
+
+  if (profile.primary_role === 'Owner / Director') {
+    return 'Executive workspace'
+  }
+
+  return departmentFor(profile.primary_role)?.title ?? 'Bofik workspace'
 }
 
 export default function DashboardLayout() {
@@ -284,9 +170,10 @@ export default function DashboardLayout() {
   }
 
   const isDirector = profile.primary_role === 'Owner / Director'
+  const navigation = navigationFor(profile)
   const displayName = profile.full_name || profile.email
   const initials = getInitials(displayName)
-  const pageTitle = getPageTitle(location.pathname, isDirector)
+  const pageTitle = getPageTitle(location.pathname, profile)
 
   return (
     <div className="min-h-screen bg-[#f4f6f8] text-slate-800">
@@ -376,7 +263,7 @@ export default function DashboardLayout() {
         </div>
 
         <nav className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
-          {executiveNavigation.map((group) => (
+          {navigation.map((group) => (
             <div key={group.title} className="mb-7">
               <p className="mb-2.5 px-3 text-[9px] font-bold tracking-[0.2em] text-slate-500">
                 {group.title}
@@ -385,22 +272,12 @@ export default function DashboardLayout() {
               <div className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon
-
-                  const destination =
-                    item.path || `/dashboard#${item.section}`
-
-                  const isActive =
-                    item.path === '/dashboard'
-                      ? location.pathname === '/dashboard'
-                      : item.path
-                        ? location.pathname === item.path ||
-                          location.pathname.startsWith(`${item.path}/`)
-                        : location.hash === `#${item.section}`
+                  const isActive = isNavItemActive(location.pathname, item.path)
 
                   return (
                     <Link
-                      key={item.section}
-                      to={destination}
+                      key={item.path}
+                      to={item.path}
                       onClick={() => setSidebarOpen(false)}
                       className={`group flex items-center gap-3 rounded-lg px-3 py-[10px] text-[12px] font-medium transition ${
                         isActive
