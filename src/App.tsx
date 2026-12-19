@@ -1,50 +1,33 @@
-
-import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 
 import Login from './pages/Login'
+import AcceptInvite from './pages/AcceptInvite'
+import DirectorAccess from './pages/DirectorAccess'
 import Dashboard from './pages/Dashboard'
 import StaffManagement from './pages/StaffManagement'
 import BranchNetworkPage from './pages/BranchNetworkPage'
 import ProductCataloguePage from './pages/ProductCataloguePage'
 import ProductInventoryDetailsPage from './pages/ProductInventoryDetailsPage'
+import InventoryOverviewPage from './pages/InventoryOverviewPage'
+import NotificationsPage from './pages/NotificationsPage'
+import BrandsPage from './pages/BrandsPage'
+import OperationsPage from './pages/OperationsPage'
+import AssignmentsPage from './pages/AssignmentsPage'
+import UnitCodesPage from './pages/UnitCodesPage'
+import SalesOrdersPage from './pages/SalesOrdersPage'
+import PurchasesPage from './pages/PurchasesPage'
+import PaymentsPage from './pages/PaymentsPage'
+import StockIntakePage from './pages/StockIntakePage'
+import SiteWorkspacePage from './pages/SiteWorkspacePage'
+import UnitCodeRecordPage from './pages/UnitCodeRecordPage'
+import ProcurementOrdersPage from './pages/ProcurementOrdersPage'
+import ModulePage from './pages/ModulePage'
+import OverviewPage from './pages/OverviewPage'
+import SalesTerminalPage from './pages/SalesTerminalPage' // <-- Added Import
+import AccessGate from './roles/AccessGate'
 
 import DashboardLayout from './layout/DashboardLayout'
 import ProtectedRoute from './auth/ProtectedRoute'
-
-function InventoryPage() {
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-gray-900">
-          Inventory Management
-        </h1>
-
-        <p className="mt-2 text-sm text-gray-600">
-          Monitor inventory across warehouses and branches, and manage
-          stock information for products in the Bofik Ecosystem.
-        </p>
-      </div>
-
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-gray-900">
-          Product Inventory
-        </h2>
-
-        <p className="mt-2 text-sm text-gray-600">
-          Select a product from the product catalogue to view its
-          inventory balances across accessible locations.
-        </p>
-
-        <Link
-          to="/dashboard/products"
-          className="mt-5 inline-flex items-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-        >
-          Open Product Catalogue
-        </Link>
-      </div>
-    </div>
-  )
-}
 
 export default function App() {
   return (
@@ -58,6 +41,12 @@ export default function App() {
       <Route
         path="/staff/login"
         element={<Login portal="staff" />}
+      />
+
+      {/* Public: a new Director activates their account */}
+      <Route
+        path="/executive/accept-invite"
+        element={<AcceptInvite />}
       />
 
       <Route
@@ -74,35 +63,108 @@ export default function App() {
             element={<Dashboard />}
           />
 
+          {/* Director access (invitations) */}
+          <Route
+            path="/dashboard/directors"
+            element={<AccessGate><DirectorAccess /></AccessGate>}
+          />
+
           {/* Staff management */}
           <Route
             path="/dashboard/staff"
-            element={<StaffManagement />}
+            element={<AccessGate><StaffManagement /></AccessGate>}
           />
 
           {/* Branch network */}
           <Route
             path="/dashboard/branches"
-            element={<BranchNetworkPage />}
+            element={<AccessGate><BranchNetworkPage /></AccessGate>}
           />
 
-          {/* Inventory management landing page */}
+          {/* Each role's own overview */}
+          <Route
+            path="/dashboard/overview"
+            element={<OverviewPage />}
+          />
+
+          {/* Operations management */}
+          <Route
+            path="/dashboard/operations"
+            element={<OperationsPage />}
+          />
+
+          {/* Unit codes: shipments per product per location */}
+          <Route
+            path="/dashboard/unit-codes"
+            element={<AccessGate><UnitCodesPage /></AccessGate>}
+          />
+
+          {/* Site workspaces: where branch and warehouse staff land after login */}
+          <Route path="/workspace/branch" element={<SiteWorkspacePage kind="BRANCH" />} />
+          <Route path="/workspace/warehouse" element={<SiteWorkspacePage kind="WAREHOUSE" />} />
+
+          {/* Stock intake: counting in, adjustments, opening stock */}
+          <Route path="/dashboard/stock-intake" element={<AccessGate><StockIntakePage /></AccessGate>} />
+
+          {/* Purchase orders, goods receipt and invoice matching */}
+          <Route path="/dashboard/purchase-orders" element={<AccessGate><ProcurementOrdersPage /></AccessGate>} />
+
+          {/* Purchases and price submissions */}
+          <Route path="/dashboard/procurement" element={<AccessGate><PurchasesPage /></AccessGate>} />
+
+          {/* Bank payments, unmatched queue and reconciliation */}
+          <Route path="/dashboard/payments" element={<AccessGate><PaymentsPage /></AccessGate>} />
+          <Route path="/dashboard/reconciliation" element={<AccessGate><PaymentsPage /></AccessGate>} />
+
+          {/* Full record for one unit code */}
+          <Route path="/dashboard/unit-codes/:id" element={<UnitCodeRecordPage />} />
+
+          {/* Sales orders against unit codes */}
+          <Route
+            path="/dashboard/sales-orders"
+            element={<AccessGate><SalesOrdersPage /></AccessGate>}
+          />
+
+          {/* Sales Terminal (POS) */}
+          <Route
+            path="/dashboard/sales-terminal"
+            element={<AccessGate><SalesTerminalPage /></AccessGate>}
+          />
+
+          {/* Staff-to-location assignments (Operations) */}
+          <Route
+            path="/dashboard/assignments"
+            element={<AccessGate><AssignmentsPage /></AccessGate>}
+          />
+
+          {/* Inventory overview and per-product locations */}
           <Route
             path="/dashboard/inventory"
-            element={<InventoryPage />}
+            element={<AccessGate><InventoryOverviewPage /></AccessGate>}
           />
-
-          {/* Product inventory details */}
           <Route
             path="/dashboard/inventory/products/:productId"
-            element={<ProductInventoryDetailsPage />}
+            element={<AccessGate><ProductInventoryDetailsPage /></AccessGate>}
           />
 
-          {/* Product catalogue */}
+          {/* Product catalogue and goods and brands */}
           <Route
             path="/dashboard/products"
-            element={<ProductCataloguePage />}
+            element={<AccessGate><ProductCataloguePage /></AccessGate>}
           />
+          <Route
+            path="/dashboard/brands"
+            element={<AccessGate><BrandsPage /></AccessGate>}
+          />
+
+          {/* Notifications (every role) */}
+          <Route
+            path="/dashboard/notifications"
+            element={<NotificationsPage />}
+          />
+
+          {/* Every other sidenav page */}
+          <Route path="/dashboard/:module" element={<ModulePage />} />
         </Route>
       </Route>
 

@@ -1,60 +1,42 @@
 import { useOutletContext } from 'react-router-dom'
-import ExecutiveDashboard from '../dashboards/executive/ExecutiveDashboard'
+
 import type { StaffProfile } from '../api/profile'
+import { DASHBOARDS } from '../roles/dashboards'
+import { PageHeader } from '../ui/kit'
 
 export default function Dashboard() {
   const profile = useOutletContext<StaffProfile>()
+  const Role = DASHBOARDS[profile.primary_role]
 
-  if (profile.primary_role === 'Owner / Director') {
-    return <ExecutiveDashboard profile={profile} />
+  if (Role) {
+    return <Role profile={profile} />
   }
 
+  // A role without its own dashboard yet (for example one added later).
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-      <p className="text-[10px] font-bold tracking-[0.18em] text-teal-700">
-        BOFIK STAFF WORKSPACE
-      </p>
-      <h1 className="mt-3 text-2xl font-bold text-[#173447]">
-        {profile.job_title}
-      </h1>
-      <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
-        Your authenticated staff profile has been verified. The dedicated
-        {` ${profile.department} `}dashboard will be configured with its own
-        departmental overview and permissions.
-      </p>
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl bg-slate-50 p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-            Staff name
-          </p>
-          <p className="mt-2 text-sm font-semibold text-slate-800">
-            {profile.full_name}
-          </p>
-        </div>
-        <div className="rounded-xl bg-slate-50 p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-            Email address
-          </p>
-          <p className="mt-2 break-all text-sm font-semibold text-slate-800">
-            {profile.email}
-          </p>
-        </div>
-        <div className="rounded-xl bg-slate-50 p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-            Department
-          </p>
-          <p className="mt-2 text-sm font-semibold text-slate-800">
-            {profile.department}
-          </p>
-        </div>
-        <div className="rounded-xl bg-slate-50 p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-            Employee number
-          </p>
-          <p className="mt-2 text-sm font-semibold text-slate-800">
-            {profile.employee_number}
-          </p>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="BOFIK STAFF WORKSPACE"
+        title={profile.job_title}
+        subtitle={`Your profile is verified. A dedicated ${profile.department} dashboard has not been set up for your role yet.`}
+      />
+
+      <div className="bf-rise grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2">
+        {[
+          ['Staff name', profile.full_name],
+          ['Email address', profile.email],
+          ['Department', profile.department],
+          ['Employee number', profile.employee_number],
+        ].map(([label, value]) => (
+          <div key={label} className="rounded-xl bg-slate-50 p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+              {label}
+            </p>
+            <p className="mt-2 break-all text-sm font-semibold text-slate-800">
+              {value}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   )

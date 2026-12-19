@@ -1,11 +1,9 @@
 import { Navigate, Outlet } from 'react-router-dom'
 
-export default function ProtectedRoute() {
-  const accessToken =
-    localStorage.getItem('bofik_access') ||
-    sessionStorage.getItem('bofik_access')
+import { getAccessToken, getLoginPath } from './tokens'
 
-  return accessToken
+export default function ProtectedRoute() {
+  return getAccessToken()
     ? <Outlet />
-    : <Navigate to="/login" replace />
+    : <Navigate to={getLoginPath()} replace />
 }

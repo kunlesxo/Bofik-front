@@ -1,14 +1,12 @@
-
 import axios from 'axios'
 
-const api = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_BASE_URL ||
-    'http://127.0.0.1:8000/api/v1/',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-})
+import api, { plainClient } from '../api/client'
+import {
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  storeSession,
+} from './tokens'
 
 export interface LoginCredentials {
   email: string
@@ -65,24 +63,31 @@ export async function login(
 }
 
 export function saveTokens(tokens: AuthTokens, rememberMe: boolean) {
-  const storage = rememberMe ? localStorage : sessionStorage
-  const otherStorage = rememberMe ? sessionStorage : localStorage
-
-  otherStorage.removeItem('bofik_access')
-  otherStorage.removeItem('bofik_refresh')
-  otherStorage.removeItem('bofik_user')
-
-  storage.setItem('bofik_access', tokens.access)
-  storage.setItem('bofik_refresh', tokens.refresh)
-  storage.setItem('bofik_user', JSON.stringify(tokens.user))
+  storeSession(
+    tokens.access,
+    tokens.refresh,
+    tokens.user,
+    rememberMe,
+    tokens.user.portal,
+  )
 }
 
+// Clears the session on this device immediately, then tells the
+// server to revoke the refresh token (best effort: the user is
+// already signed out locally even if this call fails).
 export function logout() {
-  localStorage.removeItem('bofik_access')
-  localStorage.removeItem('bofik_refresh')
-  localStorage.removeItem('bofik_user')
+  const access = getAccessToken()
+  const refresh = getRefreshToken()
 
-  sessionStorage.removeItem('bofik_access')
-  sessionStorage.removeItem('bofik_refresh')
-  sessionStorage.removeItem('bofik_user')
+  clearTokens()
+
+  if (access && refresh) {
+    void plainClient
+      .post(
+        'accounts/logout/',
+        { refresh },
+        { headers: { Authorization: `Bearer ${access}` } },
+      )
+      .catch(() => undefined)
+  }
 }

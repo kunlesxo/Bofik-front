@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import axios from 'axios'
 import { Link, useParams } from 'react-router-dom'
 import {
   AlertCircle,
@@ -15,6 +16,7 @@ import {
   Warehouse,
 } from 'lucide-react'
 
+import api from '../api/client'
 import { getProducts, type Product } from '../api/products'
 
 // ------------------------------------------------------
@@ -57,69 +59,53 @@ type ApiErrorResponse = {
 }
 
 // ------------------------------------------------------
-// API CONFIGURATION
+// API
 // ------------------------------------------------------
 
-const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL ||
-  'http://127.0.0.1:8000/api/v1/'
-).replace(/\/?$/, '/')
-
-function getAccessToken(): string | null {
-  return (
-    localStorage.getItem('bofik_access') ||
-    sessionStorage.getItem('bofik_access')
-  )
-}
-
+// Uses the shared API client so expired access tokens are
+// refreshed automatically.
 async function getProductBalances(
   productId: string,
 ): Promise<InventoryBalance[]> {
-  const token = getAccessToken()
+  let data: unknown
 
-  if (!token) {
-    throw new Error(
-      'Your session has expired. Please sign in again.',
-    )
-  }
+  try {
+    const response = await api.get<unknown>('inventory/balances/', {
+      params: { product: productId },
+    })
 
-  const url = new URL('inventory/balances/', API_BASE)
-  url.searchParams.set('product', productId)
+    data = response.data
+  } catch (error) {
+    if (axios.isAxiosError<ApiErrorResponse>(error)) {
+      if (error.response?.status === 401) {
+        throw new Error(
+          'Your session has expired. Please sign in again.',
+          { cause: error },
+        )
+      }
 
-  const response = await fetch(url.toString(), {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/json',
-    },
-  })
+      if (error.response?.status === 403) {
+        throw new Error(
+          'You do not have permission to view inventory balances.',
+          { cause: error },
+        )
+      }
 
-  if (response.status === 401) {
-    throw new Error(
-      'Your session has expired. Please sign in again.',
-    )
-  }
+      const body = error.response?.data
 
-  if (response.status === 403) {
-    throw new Error(
-      'You do not have permission to view inventory balances.',
-    )
-  }
-
-  if (!response.ok) {
-    let message = 'Unable to load product inventory.'
-
-    try {
-      const body = (await response.json()) as ApiErrorResponse
-      message = body.detail || body.message || body.error || message
-    } catch {
-      // Keep the default error message.
+      throw new Error(
+        body?.detail ||
+          body?.message ||
+          body?.error ||
+          'Unable to load product inventory.',
+        { cause: error },
+      )
     }
 
-    throw new Error(message)
+    throw new Error('Unable to load product inventory.', {
+      cause: error,
+    })
   }
-
-  const data: unknown = await response.json()
 
   if (Array.isArray(data)) {
     return data as InventoryBalance[]

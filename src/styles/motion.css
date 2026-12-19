@@ -1,0 +1,231 @@
+/* ------------------------------------------------------------------
+   Bofik motion system
+   Every animation here is CSS-only (keyframes + transitions). Delays
+   are staggered through the --i custom property, set inline by the
+   component, e.g. style={{ '--i': 3 }}.
+------------------------------------------------------------------- */
+
+:root {
+  --bf-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --bf-teal: #0f9d92;
+  --bf-navy: #102b3b;
+}
+
+@keyframes bf-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bf-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes bf-pop {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes bf-slide-in {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes bf-grow-x {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes bf-grow-y {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+@keyframes bf-shimmer {
+  0%   { background-position: -420px 0; }
+  100% { background-position: 420px 0; }
+}
+
+@keyframes bf-pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(15, 157, 146, 0.45); }
+  70%  { box-shadow: 0 0 0 9px rgba(15, 157, 146, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(15, 157, 146, 0); }
+}
+
+@keyframes bf-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+@keyframes bf-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(18px, -12px, 0) scale(1.08); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes bf-draw {
+  from { stroke-dashoffset: var(--bf-len, 300); }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes bf-dash-flow {
+  to { stroke-dashoffset: -24; }
+}
+
+/* ---------- entrances ---------- */
+
+.bf-rise {
+  animation: bf-rise 0.65s var(--bf-ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.bf-fade {
+  animation: bf-fade 0.6s ease both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.bf-pop {
+  animation: bf-pop 0.5s var(--bf-ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.bf-slide-in {
+  animation: bf-slide-in 0.5s var(--bf-ease) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* route change: the whole page eases in */
+.bf-page {
+  animation: bf-rise 0.45s var(--bf-ease) both;
+}
+
+/* ---------- data motion ---------- */
+
+.bf-bar {
+  transform-origin: left center;
+  animation: bf-grow-x 0.9s var(--bf-ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 200ms);
+}
+
+.bf-column {
+  transform-origin: bottom center;
+  animation: bf-grow-y 0.9s var(--bf-ease) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 200ms);
+}
+
+.bf-line {
+  stroke-dasharray: var(--bf-len, 300);
+  animation: bf-draw 1.4s var(--bf-ease) both;
+  animation-delay: 0.3s;
+}
+
+.bf-flow {
+  stroke-dasharray: 6 6;
+  animation: bf-dash-flow 1.2s linear infinite;
+}
+
+/* ring gauges animate through a transition on stroke-dashoffset */
+.bf-ring-arc {
+  transition: stroke-dashoffset 1.2s var(--bf-ease);
+}
+
+/* ---------- loading ---------- */
+
+.bf-skeleton {
+  background: linear-gradient(
+    90deg,
+    #eef2f6 0%,
+    #f8fafc 40%,
+    #eef2f6 80%
+  );
+  background-size: 840px 100%;
+  animation: bf-shimmer 1.6s linear infinite;
+  border-radius: 8px;
+}
+
+/* ---------- interaction ---------- */
+
+.bf-lift {
+  transition:
+    transform 0.28s var(--bf-ease),
+    box-shadow 0.28s var(--bf-ease),
+    border-color 0.28s ease;
+}
+
+.bf-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px -14px rgba(16, 43, 59, 0.28);
+  border-color: rgba(15, 157, 146, 0.35);
+}
+
+.bf-press {
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.bf-press:active {
+  transform: scale(0.97);
+}
+
+.bf-live-dot {
+  animation: bf-pulse-ring 2s ease-out infinite;
+}
+
+.bf-float {
+  animation: bf-float 5s ease-in-out infinite;
+}
+
+.bf-drift {
+  animation: bf-drift 14s ease-in-out infinite;
+}
+
+/* sidebar link hover indicator */
+.bf-nav-link {
+  position: relative;
+  transition: background-color 0.2s ease, color 0.2s ease,
+    padding-left 0.25s var(--bf-ease);
+}
+
+.bf-nav-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 3px;
+  background: #5eead4;
+  transform: scaleY(0);
+  transition: transform 0.3s var(--bf-ease);
+}
+
+.bf-nav-link[data-active='true']::before {
+  transform: scaleY(1);
+}
+
+/* hero gradient mesh */
+.bf-hero {
+  background:
+    radial-gradient(
+      circle at 12% 18%,
+      rgba(45, 212, 191, 0.28),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 88% 70%,
+      rgba(56, 189, 248, 0.2),
+      transparent 42%
+    ),
+    linear-gradient(135deg, #0d2736 0%, #123b52 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-rise, .bf-fade, .bf-pop, .bf-slide-in, .bf-page,
+  .bf-bar, .bf-column, .bf-line, .bf-flow, .bf-live-dot,
+  .bf-float, .bf-drift, .bf-skeleton {
+    animation: none !important;
+  }
+
+  .bf-lift, .bf-press, .bf-ring-arc, .bf-nav-link {
+    transition: none !important;
+  }
+}

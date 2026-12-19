@@ -11,6 +11,12 @@ export interface StaffProfile {
   employee_number: string
   department: string
   job_title: string
+  workplace?: {
+    id: string
+    code: string
+    name: string
+    location_type: 'HEAD_OFFICE' | 'WAREHOUSE' | 'BRANCH'
+  } | null
   status: 'ACTIVE' | 'SUSPENDED' | 'TERMINATED'
   date_joined: string
   primary_role: string

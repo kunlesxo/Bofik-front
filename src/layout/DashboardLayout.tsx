@@ -1,155 +1,20 @@
-
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Activity,
-  BarChart3,
-  Bell,
-  Boxes,
-  Building2,
-  Package,
   ChevronDown,
   ChevronRight,
   CircleHelp,
-  ClipboardList,
-  CreditCard,
-  FileText,
-  LayoutDashboard,
   LogOut,
   Menu,
-  Search,
   ShieldCheck,
-  ShoppingCart,
-  Truck,
-  Users,
-  Wallet,
-  Warehouse,
   X,
-  type LucideIcon,
 } from 'lucide-react'
 
 import { logout } from '../auth/auth'
 import { getMyStaffProfile, type StaffProfile } from '../api/profile'
-
-type NavigationItem = {
-  label: string
-  icon: LucideIcon
-  section: string
-  path?: string
-}
-
-type NavigationGroup = {
-  title: string
-  items: NavigationItem[]
-}
-
-const executiveNavigation: NavigationGroup[] = [
-  {
-    title: 'EXECUTIVE',
-    items: [
-      {
-        label: 'Executive overview',
-        icon: LayoutDashboard,
-        section: 'executive-overview',
-        path: '/dashboard',
-      },
-      {
-        label: 'Business performance',
-        icon: BarChart3,
-        section: 'business-performance',
-      },
-    ],
-  },
-  {
-    title: 'BUSINESS OPERATIONS',
-    items: [
-      {
-        label: 'Sales & orders',
-        icon: ShoppingCart,
-        section: 'sales-orders',
-      },
-      {
-        label: 'Products',
-        icon: Package,
-        section: 'products',
-        path: '/dashboard/products',
-      },
-      {
-        label: 'Inventory',
-        icon: Boxes,
-        section: 'inventory',
-        path: '/dashboard/inventory',
-      },
-      {
-        label: 'Warehouses',
-        icon: Warehouse,
-        section: 'warehouses',
-      },
-      {
-        label: 'Branches',
-        icon: Building2,
-        section: 'branches',
-        path: '/dashboard/branches',
-      },
-      {
-        label: 'Merchants',
-        icon: Users,
-        section: 'merchants',
-      },
-      {
-        label: 'Procurement',
-        icon: ClipboardList,
-        section: 'procurement',
-      },
-      {
-        label: 'Deliveries',
-        icon: Truck,
-        section: 'deliveries',
-      },
-    ],
-  },
-  {
-    title: 'FINANCIAL CONTROL',
-    items: [
-      {
-        label: 'Payments',
-        icon: CreditCard,
-        section: 'payments',
-      },
-      {
-        label: 'Accounting',
-        icon: Wallet,
-        section: 'accounting',
-      },
-      {
-        label: 'Financial reports',
-        icon: FileText,
-        section: 'financial-reports',
-      },
-    ],
-  },
-  {
-    title: 'PEOPLE & GOVERNANCE',
-    items: [
-      {
-        label: 'Staff & departments',
-        icon: ShieldCheck,
-        section: 'staff',
-        path: '/dashboard/staff',
-      },
-      {
-        label: 'Activity & handovers',
-        icon: Activity,
-        section: 'activity',
-      },
-      {
-        label: 'Notifications',
-        icon: Bell,
-        section: 'notifications',
-      },
-    ],
-  },
-]
+import { flatNav, navFor, titleFor } from '../roles/registry'
+import NavSearch from './NavSearch'
+import NotificationBell from './NotificationBell'
 
 function getInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -160,30 +25,6 @@ function getInitials(name: string) {
     .slice(0, 2)
     .map((part) => part[0].toUpperCase())
     .join('')
-}
-
-function getPageTitle(pathname: string, isDirector: boolean) {
-  if (pathname.startsWith('/dashboard/inventory')) {
-    return 'Inventory Management'
-  }
-
-  if (pathname === '/dashboard/staff') {
-    return 'Staff Management'
-  }
-
-  if (pathname === '/dashboard/branches') {
-    return 'Branch Network'
-  }
-
-  if (pathname === '/dashboard/products') {
-    return 'Product Catalogue'
-  }
-
-  if (pathname === '/dashboard') {
-    return isDirector ? 'Executive workspace' : 'Bofik workspace'
-  }
-
-  return isDirector ? 'Executive workspace' : 'Bofik workspace'
 }
 
 export default function DashboardLayout() {
@@ -206,9 +47,7 @@ export default function DashboardLayout() {
 
         const result = await getMyStaffProfile()
 
-        if (active) {
-          setProfile(result)
-        }
+        if (active) setProfile(result)
       } catch (err) {
         if (active) {
           setError(
@@ -218,9 +57,7 @@ export default function DashboardLayout() {
           )
         }
       } finally {
-        if (active) {
-          setLoading(false)
-        }
+        if (active) setLoading(false)
       }
     }
 
@@ -234,12 +71,12 @@ export default function DashboardLayout() {
   function handleLogout() {
     logout()
 
-    const loginPath =
+    navigate(
       profile?.portal === 'executive'
         ? '/executive/login'
-        : '/staff/login'
-
-    navigate(loginPath, { replace: true })
+        : '/staff/login',
+      { replace: true },
+    )
   }
 
   if (loading) {
@@ -258,7 +95,7 @@ export default function DashboardLayout() {
   if (error || !profile) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f4f6f8] p-6">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="bf-pop w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
           <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-700">
             <ShieldCheck size={24} />
           </div>
@@ -271,13 +108,26 @@ export default function DashboardLayout() {
             {error || 'Your staff profile could not be retrieved.'}
           </p>
 
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="mt-6 rounded-lg bg-[#123447] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#19485d]"
-          >
-            Try again
-          </button>
+          <div className="mt-6 flex gap-3">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="rounded-lg bg-[#123447] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#19485d]"
+            >
+              Try again
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                logout()
+                navigate('/staff/login', { replace: true })
+              }}
+              className="rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+            >
+              Sign out
+            </button>
+          </div>
         </div>
       </div>
     )
@@ -286,7 +136,16 @@ export default function DashboardLayout() {
   const isDirector = profile.primary_role === 'Owner / Director'
   const displayName = profile.full_name || profile.email
   const initials = getInitials(displayName)
-  const pageTitle = getPageTitle(location.pathname, isDirector)
+  const groups = navFor(profile.primary_role, profile.workplace)
+  const pageTitle =
+    location.pathname === '/dashboard'
+      ? 'Overview'
+      : titleFor(location.pathname)
+
+  // Running index across groups, used to stagger the entrance.
+  const groupStarts = groups.map((_, i) =>
+    groups.slice(0, i).reduce((total, g) => total + g.items.length, 0),
+  )
 
   return (
     <div className="min-h-screen bg-[#f4f6f8] text-slate-800">
@@ -295,7 +154,7 @@ export default function DashboardLayout() {
           type="button"
           aria-label="Close navigation"
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden"
+          className="bf-fade fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden"
         />
       )}
 
@@ -306,7 +165,7 @@ export default function DashboardLayout() {
       >
         <div className="flex h-[82px] shrink-0 items-center justify-between border-b border-white/[0.08] px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-300/20 bg-teal-400/10 text-sm font-black tracking-tight text-teal-300">
+            <div className="bf-live-dot flex h-10 w-10 items-center justify-center rounded-xl border border-teal-300/20 bg-teal-400/10 text-sm font-black tracking-tight text-teal-300">
               B
             </div>
 
@@ -349,7 +208,7 @@ export default function DashboardLayout() {
                 Bofik Distribution
               </p>
               <p className="mt-0.5 text-[10px] text-slate-400">
-                Main organisation
+                {profile.department}
               </p>
             </div>
 
@@ -362,47 +221,47 @@ export default function DashboardLayout() {
           </button>
 
           {brandMenuOpen && (
-            <div className="mt-2 rounded-lg border border-white/10 bg-[#17394b] p-3">
+            <div className="bf-pop mt-2 rounded-lg border border-white/10 bg-[#17394b] p-3">
               <p className="text-[11px] font-semibold text-white">
                 Bofik Distribution
               </p>
               <p className="mt-1 text-[10px] leading-5 text-slate-400">
-                This workspace is currently connected to the Bofik Distribution
-                organisation. Additional organisation workspaces can be added
-                when they are configured.
+                This workspace is connected to the Bofik Distribution
+                organisation. Additional organisation workspaces can be
+                added when they are configured.
               </p>
             </div>
           )}
         </div>
 
         <nav className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
-          {executiveNavigation.map((group) => (
+          {groups.map((group, groupIndex) => (
             <div key={group.title} className="mb-7">
               <p className="mb-2.5 px-3 text-[9px] font-bold tracking-[0.2em] text-slate-500">
                 {group.title}
               </p>
 
               <div className="space-y-1">
-                {group.items.map((item) => {
-                  const Icon = item.icon
-
-                  const destination =
-                    item.path || `/dashboard#${item.section}`
-
+                {group.items.map((entry, itemIndex) => {
+                  const Icon = entry.icon
                   const isActive =
-                    item.path === '/dashboard'
+                    entry.path === '/dashboard'
                       ? location.pathname === '/dashboard'
-                      : item.path
-                        ? location.pathname === item.path ||
-                          location.pathname.startsWith(`${item.path}/`)
-                        : location.hash === `#${item.section}`
+                      : location.pathname === entry.path ||
+                        location.pathname.startsWith(`${entry.path}/`)
+
+                  const navIndex = groupStarts[groupIndex] + itemIndex + 1
 
                   return (
                     <Link
-                      key={item.section}
-                      to={destination}
+                      key={entry.key}
+                      to={entry.path}
+                      data-active={isActive}
+                      style={
+                        { '--i': navIndex } as React.CSSProperties
+                      }
                       onClick={() => setSidebarOpen(false)}
-                      className={`group flex items-center gap-3 rounded-lg px-3 py-[10px] text-[12px] font-medium transition ${
+                      className={`bf-nav-link bf-slide-in group flex items-center gap-3 rounded-lg px-3 py-[10px] text-[12px] font-medium ${
                         isActive
                           ? 'bg-teal-400/10 text-white'
                           : 'text-slate-300 hover:bg-white/[0.07] hover:text-white'
@@ -418,7 +277,7 @@ export default function DashboardLayout() {
                         }`}
                       />
 
-                      <span className="flex-1">{item.label}</span>
+                      <span className="flex-1">{entry.label}</span>
 
                       <ChevronRight
                         size={13}
@@ -479,26 +338,22 @@ export default function DashboardLayout() {
               <p className="hidden text-[10px] font-medium tracking-wide text-slate-400 sm:block">
                 BOFIK ECOSYSTEM
                 <span className="mx-1.5 text-slate-300">/</span>
-                {isDirector ? 'EXECUTIVE OFFICE' : 'STAFF WORKSPACE'}
+                {isDirector
+                  ? 'EXECUTIVE OFFICE'
+                  : profile.department.toUpperCase()}
               </p>
 
-              <p className="truncate text-[15px] font-bold text-[#173447]">
+              <p
+                key={pageTitle}
+                className="bf-slide-in truncate text-[15px] font-bold text-[#173447]"
+              >
                 {pageTitle}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-5">
-            <div className="hidden h-9 w-[230px] items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 px-3 xl:flex">
-              <Search size={15} className="text-slate-400" />
-              <input
-                placeholder="Search the workspace"
-                className="w-full bg-transparent text-[11px] text-slate-700 outline-none placeholder:text-slate-400"
-              />
-              <span className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[9px] text-slate-400">
-                /
-              </span>
-            </div>
+            <NavSearch items={flatNav(profile.primary_role, profile.workplace)} />
 
             <button
               type="button"
@@ -508,19 +363,7 @@ export default function DashboardLayout() {
               <CircleHelp size={18} />
             </button>
 
-            <button
-              type="button"
-              aria-label="Notifications"
-              onClick={() => {
-                document.getElementById('notifications')?.scrollIntoView({
-                  behavior: 'smooth',
-                  block: 'start',
-                })
-              }}
-              className="relative rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-            >
-              <Bell size={18} />
-            </button>
+            <NotificationBell />
 
             <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
@@ -537,14 +380,15 @@ export default function DashboardLayout() {
                   {profile.email}
                 </p>
               </div>
-
-              <ChevronDown size={14} className="hidden text-slate-400 md:block" />
             </div>
           </div>
         </header>
 
         <main className="mx-auto min-h-[calc(100vh-76px)] max-w-[1800px] px-5 py-7 sm:px-8 sm:py-9 xl:px-10">
-          <Outlet context={profile} />
+          {/* keyed by path so every page change eases in */}
+          <div key={location.pathname} className="bf-page">
+            <Outlet context={profile} />
+          </div>
         </main>
       </div>
     </div>
