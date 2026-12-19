@@ -64,7 +64,7 @@ function LocationCard({
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-[13px] font-bold text-[#173447]">
+          <p className="truncate text-[13px] font-bold text-[var(--surface-ink)]">
             {location.name}
           </p>
           <p className="text-[10px] text-slate-400">
@@ -93,7 +93,7 @@ function LocationCard({
             <p className="text-[10px] uppercase tracking-wide text-slate-400">
               Units
             </p>
-            <p className="text-[14px] font-extrabold text-[#102b3b]">
+            <p className="text-[14px] font-extrabold text-[var(--surface-ink)]">
               <AnimatedNumber value={units} />
             </p>
           </div>

@@ -17,6 +17,7 @@ import {
 import { getLocations, type OrganizationalLocation } from '../api/locations'
 import { getMyStaffProfile } from '../api/profile'
 import { Badge, DataTable, EmptyNote, PageHeader, Panel, type Column } from '../ui/kit'
+import CheckoutSteps, { BankAccountCard, type FlowStep } from '../ui/CheckoutSteps'
 import type { Tone } from '../ui/tones'
 
 const STATUS_TONE: Record<string, Tone> = { PENDING: 'amber', RELEASED: 'emerald', CANCELLED: 'slate' }
@@ -24,6 +25,9 @@ const STATUS_LABEL: Record<string, string> = { PENDING: 'Awaiting release', RELE
 const PAYMENT_TONE: Record<string, Tone> = { UNPAID: 'rose', PARTIAL: 'amber', PAID: 'emerald' }
 const PAYMENT_LABEL: Record<string, string> = { UNPAID: 'Unpaid', PARTIAL: 'Part paid', PAID: 'Paid' }
 const STOCK_ROLES = ['Stock Officer', 'Warehouse Manager']
+
+// The sale is a four-box flow: 0 customer, 1 products, 2 review and pay, 3 receipt.
+const LAST_STEP = 3
 
 function errorText(error: unknown): string {
   if (isAxiosError(error)) {
@@ -52,6 +56,7 @@ export default function SalesOrdersPage() {
   const [wanted, setWanted] = useState<Record<string, string>>({})
   const [cart, setCart] = useState<Cart | null>(null)
   const [placed, setPlaced] = useState<SalesOrder | null>(null)
+  const [step, setStep] = useState(0)
   const [selectedRef, setSelectedRef] = useState<string | null>(null)
   const [cancelReason, setCancelReason] = useState('')
   const [loading, setLoading] = useState(true)
@@ -63,6 +68,7 @@ export default function SalesOrdersPage() {
   const visibleCodes = branchCodes.branchId === branchId ? branchCodes.codes : []
   const selected = orders.find((o) => o.reference === selectedRef) ?? null
   const cartTotal = useMemo(() => Number(cart?.total_amount ?? 0), [cart])
+  const cartCount = cart?.lines.length ?? 0
 
   useEffect(() => {
     let cancelled = false
@@ -124,6 +130,7 @@ export default function SalesOrdersPage() {
       setCart(created)
       setPlaced(null)
       setWanted({})
+      setStep(1)
     } catch (err) {
       setError(errorText(err))
     } finally {
@@ -168,8 +175,7 @@ export default function SalesOrdersPage() {
     try {
       const order = await checkoutCart(cart.id)
       setPlaced(order)
-      setCart(null)
-      setCustomer('')
+      setStep(LAST_STEP)
       setBranchCodes({ branchId: '', codes: [] })
       setBranchCodes({ branchId, codes: await getUnitCodes({ location: branchId, status: 'OPEN' }) })
       setOrders(await getSalesOrders())
@@ -179,6 +185,138 @@ export default function SalesOrdersPage() {
       setBusy(false)
     }
   }
+
+  // Clears the finished sale and returns to the first box. The branch stays chosen.
+  function startAnotherSale() {
+    setCart(null)
+    setPlaced(null)
+    setCustomer('')
+    setWanted({})
+    setError(null)
+    setStep(0)
+  }
+
+  const flow: FlowStep[] = [
+    {
+      key: 'customer',
+      title: 'Customer and branch',
+      summary: cart ? `${cart.customer_name} · ${cart.location}` : null,
+      body: (
+        <div className="space-y-3">
+          <select className="form-input" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+            <option value="">Choose branch…</option>
+            {locations.map((l) => <option key={l.id} value={l.id}>{l.code} · {l.name}</option>)}
+          </select>
+          <input className="form-input" placeholder="Customer name" value={customer} onChange={(e) => setCustomer(e.target.value)} />
+          <button type="button" disabled={busy || !branchId || !customer.trim()} onClick={startCart}
+            className="w-full rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-60">
+            Open cart
+          </button>
+        </div>
+      ),
+    },
+    {
+      key: 'products',
+      title: 'Add products',
+      summary: cart ? `${cartCount} product${cartCount === 1 ? '' : 's'} · ${naira(cartTotal)}` : null,
+      body: cart && (
+        <div className="space-y-4">
+          {visibleCodes.length === 0 ? (
+            <EmptyNote text="No open unit codes at this branch." />
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {visibleCodes.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-semibold text-slate-800">{c.product.name}</p>
+                    <p className="text-[11px] text-slate-400">
+                      <span className="font-semibold text-slate-500">{c.code}</span> · {naira(c.price)} · {c.available_quantity.toLocaleString()} {c.unit_of_measure.code.toLowerCase()} available
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <input type="number" min={1} max={c.available_quantity} aria-label={`Quantity of ${c.product.name}`}
+                      className="form-input w-20" value={wanted[c.id] ?? ''}
+                      onChange={(e) => setWanted({ ...wanted, [c.id]: e.target.value })} />
+                    <button type="button" disabled={busy || !wanted[c.id]} onClick={() => addToCart(c)}
+                      className="rounded-md bg-[var(--surface-primary)] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-40">
+                      Add
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2.5 text-[12px]">
+            <span className="text-slate-500">{cartCount} in cart</span>
+            <button type="button" disabled={busy || cartCount === 0} onClick={() => setStep(2)}
+              className="rounded-md bg-[var(--surface-primary)] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-40">
+              Review order
+            </button>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'review',
+      title: 'Review and pay',
+      summary: placed ? `Order ${placed.reference} · ${naira(placed.total_amount)}` : null,
+      body: cart && (
+        <div className="space-y-3">
+          {cart.lines.length === 0 && <EmptyNote text="The cart is empty. Add products first." />}
+          {cart.lines.map((line) => (
+            <div key={line.unit_code} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-[12px]">
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-slate-800">{line.product}</p>
+                <p className="text-[11px] text-slate-400">{line.quantity} {line.unit.toLowerCase()} × {naira(line.unit_price)} · {line.unit_code}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-3">
+                <span className="font-semibold">{naira(line.line_total)}</span>
+                <button type="button" onClick={() => removeFromCart(line.unit_code)} className="text-[11px] text-rose-600 hover:underline">Remove</button>
+              </div>
+            </div>
+          ))}
+          <div className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3 text-[13px]">
+            <span className="text-slate-500">Total</span>
+            <span className="font-semibold text-slate-800">{naira(cartTotal)}</span>
+          </div>
+          <button type="button" disabled={busy || cart.lines.length === 0} onClick={checkout}
+            className="w-full rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-60">
+            Check out and issue bank account
+          </button>
+          <button type="button" onClick={() => setStep(1)}
+            className="w-full text-[12px] font-semibold text-slate-500 hover:text-[var(--surface-ink)]">
+            Back to products
+          </button>
+        </div>
+      ),
+    },
+    {
+      key: 'receipt',
+      title: 'Receipt and bank account',
+      body: placed && (
+        <div className="space-y-3 text-[13px] text-slate-700">
+          <p>
+            Order <span className="font-semibold text-[var(--surface-ink)]">{placed.reference}</span> placed for{' '}
+            <span className="font-semibold text-[var(--surface-ink)]">{naira(placed.total_amount)}</span>.
+          </p>
+          {placed.virtual_account ? (
+            <>
+              <p className="text-[12px] text-slate-500">
+                Ask the customer to pay into this account. The goods are released once the bank confirms the payment.
+              </p>
+              <BankAccountCard accountNumber={placed.virtual_account.account_number} bankName={placed.virtual_account.bank_name} />
+            </>
+          ) : (
+            <p className="text-[12px] text-amber-700">No bank account has been issued yet. Finance must check this order.</p>
+          )}
+          <button type="button" onClick={startAnotherSale}
+            className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-[var(--surface-ink)] hover:bg-slate-50">
+            Start another sale
+          </button>
+        </div>
+      ),
+    },
+  ]
 
   const orderColumns: Column<SalesOrder>[] = [
     {
@@ -208,27 +346,6 @@ export default function SalesOrdersPage() {
     },
   ]
 
-  const codeColumns: Column<UnitCode>[] = [
-    { header: 'Unit code', cell: (c) => <span className="font-semibold">{c.code}</span> },
-    { header: 'Product', cell: (c) => c.product.name },
-    { header: 'Price', cell: (c) => naira(c.price) },
-    { header: 'Available', cell: (c) => `${c.available_quantity.toLocaleString()} ${c.unit_of_measure.code.toLowerCase()}` },
-    {
-      header: 'Quantity',
-      cell: (c) => (
-        <div className="flex gap-2">
-          <input type="number" min={1} max={c.available_quantity} className="form-input w-20"
-            value={wanted[c.id] ?? ''} onChange={(e) => setWanted({ ...wanted, [c.id]: e.target.value })} />
-          <button type="button" disabled={busy || !cart || !wanted[c.id]}
-            onClick={() => addToCart(c)}
-            className="rounded-md bg-[#123447] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#19485d] disabled:opacity-40">
-            Add
-          </button>
-        </div>
-      ),
-    },
-  ]
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -240,21 +357,7 @@ export default function SalesOrdersPage() {
       {error && <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] text-rose-700">{error}</div>}
       {notice && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-700">{notice}</div>}
 
-      {placed && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-[13px] text-emerald-800">
-          <p className="font-semibold">Order {placed.reference} placed for {naira(placed.total_amount)}.</p>
-          {placed.virtual_account ? (
-            <p className="mt-2">
-              Ask the customer to pay into <span className="font-semibold">{placed.virtual_account.account_number}</span> ({placed.virtual_account.bank_name}).
-              The goods are released once the bank confirms the payment.
-            </p>
-          ) : (
-            <p className="mt-2">No bank account has been issued yet. Finance must check this order.</p>
-          )}
-        </div>
-      )}
-
-      <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
+      <div className="grid gap-6 xl:grid-cols-[1fr_520px]">
         <Panel title="Orders" subtitle={isStock ? 'Release goods once payment is verified' : 'Orders you have placed at your branches'}>
           {loading ? <EmptyNote text="Loading orders…" /> : (
             <DataTable columns={orderColumns} rows={orders} rowKey={(o) => o.reference} empty="No orders yet." />
@@ -262,53 +365,16 @@ export default function SalesOrdersPage() {
         </Panel>
 
         <div className="space-y-6">
-          {!isStock && !cart && (
-            <Panel title="Start a sale" subtitle="Choose the branch and the customer">
-              <div className="space-y-3">
-                <select className="form-input" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
-                  <option value="">Choose branch…</option>
-                  {locations.map((l) => <option key={l.id} value={l.id}>{l.code} · {l.name}</option>)}
-                </select>
-                <input className="form-input" placeholder="Customer name" value={customer} onChange={(e) => setCustomer(e.target.value)} />
-                <button type="button" disabled={busy || !branchId || !customer.trim()} onClick={startCart}
-                  className="w-full rounded-lg bg-[#123447] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#19485d] disabled:opacity-60">
-                  Open cart
-                </button>
+          {!isStock && (
+            <section aria-label="New sale">
+              <div className="mb-3 flex items-baseline justify-between gap-3">
+                <h2 className="text-[15px] font-semibold text-[var(--surface-ink)]">New sale</h2>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                  Step {step + 1} of {flow.length}
+                </span>
               </div>
-            </Panel>
-          )}
-
-          {!isStock && cart && (
-            <>
-              <Panel title={`Cart for ${cart.customer_name}`} subtitle={`${cart.lines.length} product${cart.lines.length === 1 ? '' : 's'} · ${cart.location}`}>
-                <div className="space-y-3">
-                  {cart.lines.length === 0 && <EmptyNote text="Add products from the list below." />}
-                  {cart.lines.map((line) => (
-                    <div key={line.unit_code} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-[12px]">
-                      <div>
-                        <p className="font-semibold text-slate-800">{line.product}</p>
-                        <p className="text-[11px] text-slate-400">{line.quantity} {line.unit.toLowerCase()} × {naira(line.unit_price)} · {line.unit_code}</p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="font-semibold">{naira(line.line_total)}</span>
-                        <button type="button" onClick={() => removeFromCart(line.unit_code)} className="text-[11px] text-rose-600 hover:underline">Remove</button>
-                      </div>
-                    </div>
-                  ))}
-                  <div className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3 text-[13px]">
-                    <span className="text-slate-500">Total</span>
-                    <span className="font-semibold text-slate-800">{naira(cartTotal)}</span>
-                  </div>
-                  <button type="button" disabled={busy || cart.lines.length === 0} onClick={checkout}
-                    className="w-full rounded-lg bg-[#123447] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#19485d] disabled:opacity-60">
-                    Check out and issue bank account
-                  </button>
-                </div>
-              </Panel>
-              <Panel title="Add products" subtitle="Pick the unit codes and quantities to sell">
-                <DataTable columns={codeColumns} rows={visibleCodes} rowKey={(c) => c.id} empty="No open unit codes at this branch." />
-              </Panel>
-            </>
+              <CheckoutSteps steps={flow} active={step} />
+            </section>
           )}
 
           {selected && (

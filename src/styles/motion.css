@@ -229,3 +229,53 @@
     transition: none !important;
   }
 }
+
+/* ---------- checkout steps ---------- */
+
+/* the active step slides in from the side it came from (--dir is 1 or -1) */
+@keyframes bf-step-in {
+  from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 24px)); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.bf-step-in {
+  animation: bf-step-in 0.5s var(--bf-ease) both;
+}
+
+/* a box opens and closes by animating its grid row height */
+.bf-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s var(--bf-ease);
+}
+
+.bf-collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.bf-collapse > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* the line between two steps fills downward once the step above is done */
+.bf-connector {
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.6s var(--bf-ease) 0.1s;
+}
+
+.bf-connector[data-done='true'] {
+  transform: scaleY(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-step-in {
+    animation: none !important;
+  }
+
+  .bf-collapse,
+  .bf-connector {
+    transition: none !important;
+  }
+}

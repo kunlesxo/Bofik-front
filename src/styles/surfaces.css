@@ -1,0 +1,63 @@
+/* ------------------------------------------------------------------
+   Interface surfaces
+   Each interface sets data-surface on its shell. The tokens below
+   restyle the background, sidebar, primary buttons, headings and
+   accents for that interface only. Components read the tokens as
+   var(--surface-*), so a new interface needs one block here.
+------------------------------------------------------------------- */
+
+:root,
+[data-surface='operations'] {
+  --surface-bg: #f4f6f8;
+  --surface-sidebar: #102b3b;
+  --surface-primary: #123447;
+  --surface-primary-hover: #19485d;
+  --surface-ink: #102b3b;
+  --surface-accent: #5eead4;
+  --surface-accent-strong: #0f766e;
+  --surface-accent-solid: #0f9d92;
+  --surface-soft: #e7f2f0;
+  --surface-focus: #0f766e;
+}
+
+/* Executive office: warm paper, ink sidebar, gold accents */
+[data-surface='executive'] {
+  --surface-bg: #f6f5f1;
+  --surface-sidebar: #0b1f2c;
+  --surface-primary: #0b1f2c;
+  --surface-primary-hover: #17364a;
+  --surface-ink: #0b1f2c;
+  --surface-accent: #e4c46a;
+  --surface-accent-strong: #8a6a1f;
+  --surface-accent-solid: #c9a349;
+  --surface-soft: #f5ecd6;
+  --surface-focus: #8a6a1f;
+}
+
+/* Sales floor: warm off-white, espresso sidebar, terracotta accents */
+[data-surface='sales'] {
+  --surface-bg: #fbf7f3;
+  --surface-sidebar: #2b1e19;
+  --surface-primary: #3a2a24;
+  --surface-primary-hover: #55403a;
+  --surface-ink: #2b1e19;
+  --surface-accent: #f6a07c;
+  --surface-accent-strong: #b5482a;
+  --surface-accent-solid: #e0643c;
+  --surface-soft: #fbe6dc;
+  --surface-focus: #b5482a;
+}
+
+/* Merchant portal (reserved for when its screens are built) */
+[data-surface='merchant'] {
+  --surface-bg: #f5faf7;
+  --surface-sidebar: #0e3b2e;
+  --surface-primary: #0e3b2e;
+  --surface-primary-hover: #17574a;
+  --surface-ink: #0e3b2e;
+  --surface-accent: #6ee7b7;
+  --surface-accent-strong: #047857;
+  --surface-accent-solid: #10b981;
+  --surface-soft: #dcf5ea;
+  --surface-focus: #047857;
+}

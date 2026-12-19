@@ -101,7 +101,7 @@ function MetricCard({
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium text-slate-500">{label}</p>
-          <p className="mt-3 text-3xl font-semibold tracking-tight text-[#173447]">
+          <p className="mt-3 text-3xl font-semibold tracking-tight text-[var(--surface-ink)]">
             {value.toLocaleString()}
           </p>
           <p className="mt-1 text-xs text-slate-400">{detail}</p>
@@ -307,7 +307,7 @@ export default function StaffManagement() {
             <BriefcaseBusiness size={14} />
             Human resources
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#173447] sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--surface-ink)] sm:text-3xl">
             Staff Management
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
@@ -359,7 +359,7 @@ export default function StaffManagement() {
         <div className="border-b border-slate-100 p-5">
           <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
             <div>
-              <h2 className="text-base font-semibold text-[#173447]">Staff directory</h2>
+              <h2 className="text-base font-semibold text-[var(--surface-ink)]">Staff directory</h2>
               <p className="mt-1 text-xs text-slate-400">
                 {filteredStaff.length} of {staff.length} employee records
               </p>
@@ -491,7 +491,7 @@ export default function StaffManagement() {
           <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
               <div>
-                <h2 className="text-lg font-semibold text-[#173447]">Register staff member</h2>
+                <h2 className="text-lg font-semibold text-[var(--surface-ink)]">Register staff member</h2>
                 <p className="mt-1 text-xs text-slate-400">Create an employee account and assign a primary role.</p>
               </div>
               <button type="button" onClick={() => setShowCreate(false)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100">
@@ -563,7 +563,7 @@ export default function StaffManagement() {
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-teal-700">Employee record</p>
-                <h2 className="mt-1 text-lg font-semibold text-[#173447]">Staff profile</h2>
+                <h2 className="mt-1 text-lg font-semibold text-[var(--surface-ink)]">Staff profile</h2>
               </div>
               <button type="button" onClick={() => setSelected(null)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100">
                 <X size={19} />

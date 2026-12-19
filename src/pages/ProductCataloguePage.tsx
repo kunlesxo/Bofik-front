@@ -407,7 +407,7 @@ export default function ProductCataloguePage() {
             type="button"
             onClick={openNewProduct}
             disabled={!selectedBrand?.is_active}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#123447] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#19485d] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[var(--surface-primary-hover)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Plus size={15} />
             Add product
@@ -740,7 +740,7 @@ export default function ProductCataloguePage() {
                   type="button"
                   onClick={openNewProduct}
                   disabled={!selectedBrand.is_active}
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#123447] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#19485d] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Plus size={14} />
                   Add product
@@ -1016,7 +1016,7 @@ export default function ProductCataloguePage() {
                 <button
                   disabled={saving}
                   type="submit"
-                  className="rounded-lg bg-[#123447] px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-60"
+                  className="rounded-lg bg-[var(--surface-primary)] px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-60"
                 >
                   {saving
                     ? 'Saving...'
@@ -1248,7 +1248,7 @@ export default function ProductCataloguePage() {
                 <button
                   disabled={saving}
                   type="submit"
-                  className="rounded-lg bg-[#123447] px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-60"
+                  className="rounded-lg bg-[var(--surface-primary)] px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-60"
                 >
                   {saving
                     ? 'Saving...'

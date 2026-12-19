@@ -229,7 +229,7 @@ export default function ProcurementOrdersPage() {
       <div className="flex flex-wrap gap-2">
         {tabs.map((t) => (
           <button key={t.key} type="button" onClick={() => setTab(t.key)}
-            className={`rounded-lg px-4 py-2 text-[13px] font-semibold ${tab === t.key ? 'bg-[#102b3b] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`}>
+            className={`rounded-lg px-4 py-2 text-[13px] font-semibold ${tab === t.key ? 'bg-[var(--surface-sidebar)] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`}>
             {t.label}
           </button>
         ))}
@@ -311,7 +311,7 @@ export default function ProcurementOrdersPage() {
               <span className="text-slate-500">Order total</span>
               <span className="font-semibold text-slate-800">{naira(draftTotal)}</span>
             </div>
-            <button type="submit" disabled={busy} className="w-full rounded-lg bg-[#123447] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#19485d] disabled:opacity-60">
+            <button type="submit" disabled={busy} className="w-full rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-60">
               Raise purchase order
             </button>
           </form>
@@ -357,7 +357,7 @@ export default function ProcurementOrdersPage() {
                     ))}
                     <button type="button" disabled={busy}
                       onClick={() => run(() => receiveGoods(selected.id, selected.lines.filter((l) => counts[l.id]).map((l) => ({ order_line_id: l.id, quantity_received: Number(counts[l.id]) }))), 'Goods counted in.', () => setCounts({}))}
-                      className="w-full rounded-lg bg-[#123447] px-3 py-2 font-semibold text-white disabled:opacity-40">Record receipt</button>
+                      className="w-full rounded-lg bg-[var(--surface-primary)] px-3 py-2 font-semibold text-white disabled:opacity-40">Record receipt</button>
                   </div>
                 )}
 

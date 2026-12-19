@@ -128,7 +128,7 @@ export default function PaymentsPage() {
             onChange={(e) => setMatchRefs({ ...matchRefs, [p.id]: e.target.value })} />
           <button type="button" disabled={busy || !(matchRefs[p.id] ?? '').trim()}
             onClick={() => run(() => matchPayment(p.id, matchRefs[p.id].trim()), 'Payment attached to the order.', () => setMatchRefs({ ...matchRefs, [p.id]: '' }))}
-            className="rounded-md bg-[#123447] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#19485d] disabled:opacity-60">
+            className="rounded-md bg-[var(--surface-primary)] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-60">
             Match
           </button>
         </div>
@@ -191,7 +191,7 @@ export default function PaymentsPage() {
                   value={statementText} onChange={(e) => setStatementText(e.target.value)} />
               </label>
               <button type="submit" disabled={busy || !statementText.trim()}
-                className="w-full rounded-lg bg-[#123447] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#19485d] disabled:opacity-60">
+                className="w-full rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-60">
                 Run reconciliation
               </button>
             </form>

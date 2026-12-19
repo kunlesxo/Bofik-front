@@ -278,7 +278,7 @@ export default function PurchasesPage() {
                   <input type="number" min="0.01" step="0.01" required className="form-input mt-1" placeholder="Enter total cost" value={purchaseForm.total_cost} onChange={(e) => setPurchaseForm({ ...purchaseForm, total_cost: e.target.value })} />
                 </label>
 
-                <button type="submit" disabled={busy || loadingProducts || brands.length === 0 || units.length === 0 || suppliers.length === 0} className="w-full rounded-lg bg-[#123447] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#19485d] disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="submit" disabled={busy || loadingProducts || brands.length === 0 || units.length === 0 || suppliers.length === 0} className="w-full rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60">
                   {busy ? 'Processing...' : 'Record purchase'}
                 </button>
               </form>
@@ -317,7 +317,7 @@ export default function PurchasesPage() {
                     <p className="font-semibold text-slate-700">{selected.active_price ? 'Submit a new price' : 'Submit the selling price'}</p>
                     <input type="number" min="0.01" step="0.01" required className="form-input" placeholder="Selling price (₦)" value={priceForm.price} onChange={(e) => setPriceForm({ ...priceForm, price: e.target.value })} />
                     <input className="form-input" placeholder="Note (optional)" value={priceForm.note} onChange={(e) => setPriceForm({ ...priceForm, note: e.target.value })} />
-                    <button type="submit" disabled={busy || Boolean(selected.active_price)} className="w-full rounded-lg bg-[#123447] px-3 py-2 font-semibold text-white hover:bg-[#19485d] disabled:opacity-60">Submit price</button>
+                    <button type="submit" disabled={busy || Boolean(selected.active_price)} className="w-full rounded-lg bg-[var(--surface-primary)] px-3 py-2 font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-60">Submit price</button>
                     {selected.active_price && <p className="text-[11px] text-slate-400">Withdraw the current price first to submit a new one.</p>}
                   </form>
                 )}

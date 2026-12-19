@@ -174,7 +174,7 @@ export default function StockIntakePage() {
             value={counts[c.id] ?? ''} onChange={(e) => setCounts({ ...counts, [c.id]: e.target.value })} />
           <button type="button" disabled={busy || counts[c.id] === undefined || counts[c.id] === ''}
             onClick={() => run(() => countIn(c.id, Number(counts[c.id])), `${c.code} counted in.`, () => setCounts({ ...counts, [c.id]: '' }))}
-            className="rounded-md bg-[#123447] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#19485d] disabled:opacity-40">
+            className="rounded-md bg-[var(--surface-primary)] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-40">
             Confirm
           </button>
         </div>
