@@ -595,7 +595,7 @@ export default function ProductInventoryDetailsPage() {
                 onClick={() => setActiveTab(value)}
                 className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
                   activeTab === value
-                    ? 'bg-[#123447] text-white'
+                    ? 'bg-[var(--surface-primary)] text-white'
                     : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
               >

@@ -48,7 +48,7 @@ export function Panel({
         <div className="mb-4 flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
           <div className="min-w-0">
             {title && (
-              <h2 className="text-[14px] font-semibold tracking-tight text-[#102b3b]">
+              <h2 className="text-[14px] font-semibold tracking-tight text-[var(--surface-ink)]">
                 {title}
               </h2>
             )}
@@ -159,7 +159,7 @@ export function StatCard({
             —
           </p>
         ) : (
-          <p className="text-3xl font-extrabold tracking-tight text-[#102b3b]">
+          <p className="text-3xl font-extrabold tracking-tight text-[var(--surface-ink)]">
             <AnimatedNumber value={value} format={format} />
           </p>
         )}
@@ -234,7 +234,7 @@ export function Ring({
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-extrabold text-[#102b3b]">
+          <span className="text-xl font-extrabold text-[var(--surface-ink)]">
             {label}
           </span>
           {sublabel && (
@@ -281,7 +281,7 @@ export function BarRows({
             <span className="truncate text-[12px] font-semibold text-slate-700">
               {row.label}
             </span>
-            <span className="shrink-0 text-[12px] font-bold text-[#102b3b]">
+            <span className="shrink-0 text-[12px] font-bold text-[var(--surface-ink)]">
               {format(row.value)}
             </span>
           </div>
@@ -466,7 +466,7 @@ export function HeroBanner({
               <Link
                 key={action.path}
                 to={action.path}
-                className="bf-press group inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[12px] font-bold text-[#102b3b] transition hover:bg-teal-50"
+                className="bf-press group inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[12px] font-bold text-[var(--surface-ink)] transition hover:bg-teal-50"
               >
                 {action.label}
                 <ArrowRight
@@ -501,11 +501,11 @@ export function PageHeader({
     <div className="bf-rise flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
       <div>
         {eyebrow && (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--surface-accent-strong)]">
             {eyebrow}
           </p>
         )}
-        <h1 className="mt-1 text-[22px] font-semibold tracking-tight text-[#102b3b]">
+        <h1 className="mt-1 text-[22px] font-semibold tracking-tight text-[var(--surface-ink)]">
           {title}
         </h1>
         {subtitle && (
@@ -541,10 +541,10 @@ export function Pipeline({ steps }: { steps: PipelineStep[] }) {
           className="bf-rise relative rounded-xl border border-slate-200 bg-slate-50/60 p-4"
         >
           <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#102b3b] text-[10px] font-bold text-white">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--surface-sidebar)] text-[10px] font-bold text-white">
               {index + 1}
             </span>
-            <p className="text-[12px] font-bold text-[#173447]">
+            <p className="text-[12px] font-bold text-[var(--surface-ink)]">
               {step.label}
             </p>
           </div>
@@ -553,7 +553,7 @@ export function Pipeline({ steps }: { steps: PipelineStep[] }) {
             {step.detail}
           </p>
 
-          <p className="mt-3 text-2xl font-extrabold text-[#102b3b]">
+          <p className="mt-3 text-2xl font-extrabold text-[var(--surface-ink)]">
             {step.value === null ? (
               <span className="text-slate-300">—</span>
             ) : (
@@ -668,7 +668,7 @@ export function LinkGrid({
             </span>
 
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12px] font-bold text-[#173447]">
+              <span className="block truncate text-[12px] font-bold text-[var(--surface-ink)]">
                 {item.label}
               </span>
               <span className="block truncate text-[10px] text-slate-400">
@@ -822,7 +822,7 @@ export function Feed({
                 className={`truncate text-[12px] ${
                   item.is_read
                     ? 'font-medium text-slate-500'
-                    : 'font-bold text-[#173447]'
+                    : 'font-bold text-[var(--surface-ink)]'
                 }`}
               >
                 {item.title}

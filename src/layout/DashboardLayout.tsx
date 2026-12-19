@@ -13,6 +13,7 @@ import {
 import { logout } from '../auth/auth'
 import { getMyStaffProfile, type StaffProfile } from '../api/profile'
 import { flatNav, navFor, titleFor } from '../roles/registry'
+import { surfaceFor } from '../ui/surfaces'
 import NavSearch from './NavSearch'
 import NotificationBell from './NotificationBell'
 
@@ -81,7 +82,7 @@ export default function DashboardLayout() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f4f6f8]">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--surface-bg)]">
         <div className="text-center">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-slate-200 border-t-teal-700" />
           <p className="mt-4 text-sm font-medium text-slate-500">
@@ -94,7 +95,7 @@ export default function DashboardLayout() {
 
   if (error || !profile) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f4f6f8] p-6">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--surface-bg)] p-6">
         <div className="bf-pop w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
           <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-700">
             <ShieldCheck size={24} />
@@ -112,7 +113,7 @@ export default function DashboardLayout() {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="rounded-lg bg-[#123447] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#19485d]"
+              className="rounded-lg bg-[var(--surface-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--surface-primary-hover)]"
             >
               Try again
             </button>
@@ -137,6 +138,7 @@ export default function DashboardLayout() {
   const displayName = profile.full_name || profile.email
   const initials = getInitials(displayName)
   const groups = navFor(profile.primary_role, profile.workplace)
+  const surface = surfaceFor(profile.primary_role)
   const pageTitle =
     location.pathname === '/dashboard'
       ? 'Overview'
@@ -148,7 +150,7 @@ export default function DashboardLayout() {
   )
 
   return (
-    <div className="min-h-screen bg-[#f4f6f8] text-slate-800">
+    <div data-surface={surface} className="min-h-screen bg-[var(--surface-bg)] text-slate-800">
       {sidebarOpen && (
         <button
           type="button"
@@ -159,13 +161,13 @@ export default function DashboardLayout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[286px] flex-col bg-[#102b3b] text-white shadow-2xl shadow-slate-950/10 transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[286px] flex-col bg-[var(--surface-sidebar)] text-white shadow-2xl shadow-slate-950/10 transition-transform duration-300 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex h-[82px] shrink-0 items-center justify-between border-b border-white/[0.08] px-6">
           <div className="flex items-center gap-3">
-            <div className="bf-live-dot flex h-10 w-10 items-center justify-center rounded-xl border border-teal-300/20 bg-teal-400/10 text-sm font-black tracking-tight text-teal-300">
+            <div className="bf-live-dot flex h-10 w-10 items-center justify-center rounded-xl border border-teal-300/20 bg-teal-400/10 text-sm font-black tracking-tight text-[var(--surface-accent)]">
               B
             </div>
 
@@ -173,7 +175,7 @@ export default function DashboardLayout() {
               <p className="text-[21px] font-extrabold tracking-[0.16em] text-white">
                 BOFIK
               </p>
-              <p className="mt-0.5 text-[9px] font-bold tracking-[0.32em] text-teal-300">
+              <p className="mt-0.5 text-[9px] font-bold tracking-[0.32em] text-[var(--surface-accent)]">
                 BUSINESS CONTROL
               </p>
             </div>
@@ -199,7 +201,7 @@ export default function DashboardLayout() {
             onClick={() => setBrandMenuOpen((open) => !open)}
             className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-3 text-left transition hover:bg-white/[0.1]"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[11px] font-black tracking-wide text-[#102b3b]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[11px] font-black tracking-wide text-[var(--surface-ink)]">
               BD
             </div>
 
@@ -272,8 +274,8 @@ export default function DashboardLayout() {
                         strokeWidth={1.8}
                         className={`shrink-0 transition ${
                           isActive
-                            ? 'text-teal-300'
-                            : 'text-slate-400 group-hover:text-teal-300'
+                            ? 'text-[var(--surface-accent)]'
+                            : 'text-slate-400 group-hover:text-[var(--surface-accent)]'
                         }`}
                       />
 
@@ -283,7 +285,7 @@ export default function DashboardLayout() {
                         size={13}
                         className={`transition group-hover:translate-x-0.5 ${
                           isActive
-                            ? 'text-teal-300'
+                            ? 'text-[var(--surface-accent)]'
                             : 'text-transparent group-hover:text-slate-500'
                         }`}
                       />
@@ -345,7 +347,7 @@ export default function DashboardLayout() {
 
               <p
                 key={pageTitle}
-                className="bf-slide-in truncate text-[15px] font-bold text-[#173447]"
+                className="bf-slide-in truncate text-[15px] font-bold text-[var(--surface-ink)]"
               >
                 {pageTitle}
               </p>
@@ -368,7 +370,7 @@ export default function DashboardLayout() {
             <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-teal-700/10 bg-[#e7f2f0] text-[11px] font-bold text-[#126b65]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-teal-700/10 bg-[var(--surface-soft)] text-[11px] font-bold text-[var(--surface-accent-strong)]">
                 {initials}
               </div>
 

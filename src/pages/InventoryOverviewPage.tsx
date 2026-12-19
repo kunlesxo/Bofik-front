@@ -88,7 +88,7 @@ export default function InventoryOverviewPage() {
         action={
           <Link
             to="/dashboard/transfers"
-            className="bf-press group inline-flex items-center gap-2 rounded-xl bg-[#102b3b] px-4 py-2.5 text-[12px] font-bold text-white transition hover:bg-[#19485d]"
+            className="bf-press group inline-flex items-center gap-2 rounded-xl bg-[var(--surface-sidebar)] px-4 py-2.5 text-[12px] font-bold text-white transition hover:bg-[var(--surface-primary-hover)]"
           >
             Stock transfers
             <ArrowRight

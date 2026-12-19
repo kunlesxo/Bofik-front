@@ -226,7 +226,7 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
           <input type="number" min={1} max={c.available_quantity} className="form-input w-20"
             value={wanted[c.id] ?? ''} onChange={(e) => setWanted({ ...wanted, [c.id]: e.target.value })} />
           <button type="button" disabled={busy || !wanted[c.id]} onClick={() => addToBill(c)}
-            className="rounded-md bg-[#123447] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#19485d] disabled:opacity-40">
+            className="rounded-md bg-[var(--surface-primary)] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-40">
             Add
           </button>
         </div>
@@ -245,7 +245,7 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
             onChange={(e) => setCounts({ ...counts, [c.id]: e.target.value })} />
           <button type="button" disabled={busy || !counts[c.id]}
             onClick={() => run(() => countIn(c.id, Number(counts[c.id])), `${c.code} counted in.`)}
-            className="rounded-md bg-[#123447] px-2.5 py-1 text-[11px] font-semibold text-white disabled:opacity-40">Confirm</button>
+            className="rounded-md bg-[var(--surface-primary)] px-2.5 py-1 text-[11px] font-semibold text-white disabled:opacity-40">Confirm</button>
         </div>
       ),
     },
@@ -269,7 +269,7 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
       <div className="flex flex-wrap gap-2">
         {tabs.map((t) => (
           <button key={t.key} type="button" onClick={() => setTab(t.key)}
-            className={`rounded-lg px-4 py-2 text-[13px] font-semibold ${tab === t.key ? 'bg-[#102b3b] text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}>
+            className={`rounded-lg px-4 py-2 text-[13px] font-semibold ${tab === t.key ? 'bg-[var(--surface-sidebar)] text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}>
             {t.label}
           </button>
         ))}
@@ -298,7 +298,7 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
               <div className="space-y-3">
                 <input className="form-input" placeholder="Customer name" value={customer} onChange={(e) => setCustomer(e.target.value)} />
                 <button type="button" disabled={busy || !customer.trim()} onClick={startBill}
-                  className="w-full rounded-lg bg-[#123447] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#19485d] disabled:opacity-60">
+                  className="w-full rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-60">
                   Start bill
                 </button>
               </div>
@@ -322,7 +322,7 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
                   <span className="font-semibold text-slate-800">{naira(cartTotal)}</span>
                 </div>
                 <button type="button" disabled={busy || cart.lines.length === 0} onClick={checkout}
-                  className="w-full rounded-lg bg-[#123447] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#19485d] disabled:opacity-60">
+                  className="w-full rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-60">
                   Check out and issue bank account
                 </button>
               </div>
@@ -376,7 +376,7 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
                 {locations.filter((l) => l.id !== siteId).map((l) => <option key={l.id} value={l.id}>{l.code} · {l.name}</option>)}
               </select>
               <input className="form-input" placeholder="Reason" value={moveForm.reason} onChange={(e) => setMoveForm({ ...moveForm, reason: e.target.value })} />
-              <button type="submit" disabled={busy} className="w-full rounded-lg bg-[#123447] px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-60">Send stock</button>
+              <button type="submit" disabled={busy} className="w-full rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-60">Send stock</button>
             </form>
           </Panel>
         </div>

@@ -267,7 +267,7 @@ export default function BranchNetwork() {
             </div>
 
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-[#173447]">
+              <p className="truncate text-sm font-bold text-[var(--surface-ink)]">
                 {branch.name}
               </p>
               <p className="mt-1 text-xs text-slate-500">
@@ -337,7 +337,7 @@ export default function BranchNetwork() {
             EXECUTIVE MANAGEMENT / ORGANISATION
           </p>
 
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#173447] sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--surface-ink)] sm:text-3xl">
             Branch Network
           </h1>
 
@@ -351,7 +351,7 @@ export default function BranchNetwork() {
           type="button"
           disabled={headOffices.length === 0}
           onClick={() => openCreateForm(headOffices[0])}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#123447] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#19485d] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--surface-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--surface-primary-hover)] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Plus size={17} />
           Create Branch
@@ -397,7 +397,7 @@ export default function BranchNetwork() {
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:p-6">
           <div>
-            <h2 className="text-base font-bold text-[#173447]">
+            <h2 className="text-base font-bold text-[var(--surface-ink)]">
               Organisational structure
             </h2>
             <p className="mt-1 text-xs text-slate-500">
@@ -474,12 +474,12 @@ export default function BranchNetwork() {
                           />
                         )}
 
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#123447] text-white">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-primary)] text-white">
                           <Building2 size={21} />
                         </div>
 
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-[#173447]">
+                          <p className="truncate text-sm font-bold text-[var(--surface-ink)]">
                             {office.name}
                           </p>
                           <p className="mt-1 text-xs text-slate-500">
@@ -498,7 +498,7 @@ export default function BranchNetwork() {
                         <button
                           type="button"
                           onClick={() => openCreateForm(office)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#173447] transition hover:border-teal-700 hover:text-teal-800"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[var(--surface-ink)] transition hover:border-teal-700 hover:text-teal-800"
                         >
                           <Plus size={14} />
                           Add branch
@@ -541,7 +541,7 @@ export default function BranchNetwork() {
             <p className="text-[10px] font-bold tracking-[0.18em] text-teal-700">
               LOCATION DIRECTORY
             </p>
-            <h2 className="mt-1 text-lg font-bold text-[#173447]">
+            <h2 className="mt-1 text-lg font-bold text-[var(--surface-ink)]">
               All branches
             </h2>
             <p className="mt-1 text-xs text-slate-500">
@@ -582,7 +582,7 @@ export default function BranchNetwork() {
           <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 p-5 sm:p-6">
               <div>
-                <h2 className="text-lg font-bold text-[#173447]">
+                <h2 className="text-lg font-bold text-[var(--surface-ink)]">
                   Register new branch
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
@@ -678,7 +678,7 @@ export default function BranchNetwork() {
               </div>
 
               <div className="rounded-xl bg-[#f5f9fa] p-4">
-                <p className="text-xs font-bold text-[#173447]">
+                <p className="text-xs font-bold text-[var(--surface-ink)]">
                   Branch hierarchy
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
@@ -698,7 +698,7 @@ export default function BranchNetwork() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-[#123447] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#19485d] disabled:opacity-50"
+                  className="rounded-lg bg-[var(--surface-primary)] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[var(--surface-primary-hover)] disabled:opacity-50"
                 >
                   {saving ? 'Registering branch...' : 'Register branch'}
                 </button>
@@ -757,7 +757,7 @@ function BranchDetail({
       </button>
 
       {/* Branch identity */}
-      <section className="overflow-hidden rounded-2xl bg-[#123447] text-white shadow-lg">
+      <section className="overflow-hidden rounded-2xl bg-[var(--surface-primary)] text-white shadow-lg">
         <div className="relative p-6 sm:p-8">
           <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -right-5 -top-16 h-48 w-48 rounded-full border border-white/10" />
@@ -848,7 +848,7 @@ function BranchDetail({
             <MapPin size={19} />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-[#173447]">
+            <h2 className="text-sm font-bold text-[var(--surface-ink)]">
               Branch information
             </h2>
             <p className="mt-1 text-xs text-slate-500">
@@ -886,7 +886,7 @@ function BranchDetail({
           <p className="text-[10px] font-bold tracking-[0.18em] text-teal-700">
             BRANCH MANAGEMENT
           </p>
-          <h2 className="mt-1 text-lg font-bold text-[#173447]">
+          <h2 className="mt-1 text-lg font-bold text-[var(--surface-ink)]">
             Branch operations
           </h2>
           <p className="mt-1 text-xs text-slate-500">
@@ -902,7 +902,7 @@ function BranchDetail({
               onClick={() => setActiveSection(section)}
               className={`shrink-0 rounded-lg px-4 py-2.5 text-xs font-semibold transition ${
                 activeSection === section
-                  ? 'bg-[#123447] text-white'
+                  ? 'bg-[var(--surface-primary)] text-white'
                   : 'border border-slate-200 bg-white text-slate-600 hover:border-teal-700/40'
               }`}
             >
@@ -937,7 +937,7 @@ function BranchDetail({
                     />
                   </div>
 
-                  <h3 className="mt-5 text-sm font-bold text-[#173447]">
+                  <h3 className="mt-5 text-sm font-bold text-[var(--surface-ink)]">
                     {module.title}
                   </h3>
 
@@ -959,7 +959,7 @@ function BranchDetail({
                 <ClipboardList size={25} />
               </div>
 
-              <h3 className="mt-5 text-base font-bold text-[#173447]">
+              <h3 className="mt-5 text-base font-bold text-[var(--surface-ink)]">
                 {activeSection} reporting
               </h3>
 
@@ -1006,7 +1006,7 @@ function Metric({
       </div>
 
       <p className="mt-5 text-xs font-semibold text-slate-500">{label}</p>
-      <p className="mt-1 text-3xl font-bold tracking-tight text-[#173447]">
+      <p className="mt-1 text-3xl font-bold tracking-tight text-[var(--surface-ink)]">
         {value}
       </p>
       <p className="mt-2 text-[10px] text-slate-400">{description}</p>
@@ -1031,7 +1031,7 @@ function ProfileCard({
         </div>
         <div className="min-w-0">
           <p className="text-[10px] font-semibold text-slate-400">{label}</p>
-          <p className="mt-1 truncate text-sm font-bold text-[#173447]">
+          <p className="mt-1 truncate text-sm font-bold text-[var(--surface-ink)]">
             {value}
           </p>
         </div>
@@ -1111,7 +1111,7 @@ function EmptyState({
   return (
     <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-5 py-10 text-center">
       <Icon size={30} className="mx-auto text-slate-300" />
-      <h3 className="mt-4 text-sm font-bold text-[#173447]">{title}</h3>
+      <h3 className="mt-4 text-sm font-bold text-[var(--surface-ink)]">{title}</h3>
       <p className="mt-2 text-xs text-slate-500">{description}</p>
     </div>
   )

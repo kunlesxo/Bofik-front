@@ -250,7 +250,7 @@ export default function AssignmentsPage() {
                   onClick={() => setFilter(f.key)}
                   className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
                     filter === f.key
-                      ? 'bg-[#102b3b] text-white'
+                      ? 'bg-[var(--surface-sidebar)] text-white'
                       : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
                   }`}
                 >
@@ -360,7 +360,7 @@ export default function AssignmentsPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full rounded-lg bg-[#123447] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#19485d] disabled:opacity-60"
+                className="w-full rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[var(--surface-primary-hover)] disabled:opacity-60"
               >
                 Submit for approval
               </button>

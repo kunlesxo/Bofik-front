@@ -183,7 +183,7 @@ export default function NotificationsPage() {
               onClick={() => change({ filter: entry, unreadOnly })}
               className={`bf-press rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition ${
                 active
-                  ? 'border-[#102b3b] bg-[#102b3b] text-white'
+                  ? 'border-[var(--surface-sidebar)] bg-[var(--surface-sidebar)] text-white'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-teal-300'
               }`}
             >
@@ -271,7 +271,7 @@ export default function NotificationsPage() {
                         className={`text-[13px] ${
                           note.is_read
                             ? 'font-medium text-slate-500'
-                            : 'font-bold text-[#173447]'
+                            : 'font-bold text-[var(--surface-ink)]'
                         }`}
                       >
                         {note.title}
