@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Tags, Search, Loader2, Package, ArrowRight, ShieldAlert, RefreshCw, PlusCircle } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Tags, Search, Loader2, Package, ShieldAlert, RefreshCw, PlusCircle } from 'lucide-react'
 import { getUnitCodes, stopUnitSales, createUnitCode, countInUnitCode, type UnitCode } from '../api/unitcodes'
 import { getPurchases, type Purchase } from '../api/purchases'
 import { getLocations, type OrganizationalLocation } from '../api/locations'
@@ -12,18 +13,17 @@ export default function UnitCodesPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('')
-  const [workplaceId, setWorkplaceId] = useState<string | null>(null)
   const [createForm, setCreateForm] = useState({ purchase_id: '', location_id: '', quantity: '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const navigate = useNavigate()
 
   async function loadData() {
     setLoading(true)
     try {
       const profile = await getMyStaffProfile()
       setRole(profile.primary_role)
-      setWorkplaceId(profile.workplace?.id || null)
 
       if (profile.primary_role === 'Technology Room' || profile.primary_role === 'Owner / Director') {
         const [purchasesData, locationsData] = await Promise.all([getPurchases(), getLocations()])
