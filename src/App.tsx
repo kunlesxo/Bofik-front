@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 
 import Login from './pages/Login'
 import AcceptInvite from './pages/AcceptInvite'
@@ -15,12 +15,17 @@ import OperationsPage from './pages/OperationsPage'
 import AssignmentsPage from './pages/AssignmentsPage'
 import UnitCodesPage from './pages/UnitCodesPage'
 import SalesOrdersPage from './pages/SalesOrdersPage'
-import PurchasesPage from './pages/PurchasesPage'
 import PaymentsPage from './pages/PaymentsPage'
 import StockIntakePage from './pages/StockIntakePage'
 import SiteWorkspacePage from './pages/SiteWorkspacePage'
 import UnitCodeRecordPage from './pages/UnitCodeRecordPage'
-import ProcurementOrdersPage from './pages/ProcurementOrdersPage'
+import { ProcurementFrame } from './procurement/ProcurementFrame'
+import OrdersPage from './procurement/OrdersPage'
+import OrderDetailPage from './procurement/OrderDetailPage'
+import NewOrderPage from './procurement/NewOrderPage'
+import InvoicesPage from './procurement/InvoicesPage'
+import PurchasesPricingPage from './procurement/PurchasesPricingPage'
+import SuppliersPage from './procurement/SuppliersPage'
 import ModulePage from './pages/ModulePage'
 import OverviewPage from './pages/OverviewPage'
 import SalesTerminalPage from './pages/SalesTerminalPage' // <-- Added Import
@@ -28,6 +33,17 @@ import AccessGate from './roles/AccessGate'
 
 import DashboardLayout from './layout/DashboardLayout'
 import ProtectedRoute from './auth/ProtectedRoute'
+
+// Shared frame for every procurement page: one data load, one header and tab strip.
+function ProcurementLayout() {
+  return (
+    <AccessGate>
+      <ProcurementFrame>
+        <Outlet />
+      </ProcurementFrame>
+    </AccessGate>
+  )
+}
 
 export default function App() {
   return (
@@ -106,11 +122,15 @@ export default function App() {
           {/* Stock intake: counting in, adjustments, opening stock */}
           <Route path="/dashboard/stock-intake" element={<AccessGate><StockIntakePage /></AccessGate>} />
 
-          {/* Purchase orders, goods receipt and invoice matching */}
-          <Route path="/dashboard/purchase-orders" element={<AccessGate><ProcurementOrdersPage /></AccessGate>} />
-
-          {/* Purchases and price submissions */}
-          <Route path="/dashboard/procurement" element={<AccessGate><PurchasesPage /></AccessGate>} />
+          {/* Procurement: orders, invoices, purchases and prices, suppliers */}
+          <Route element={<ProcurementLayout />}>
+            <Route path="/dashboard/purchase-orders" element={<OrdersPage />} />
+            <Route path="/dashboard/purchase-orders/new" element={<NewOrderPage />} />
+            <Route path="/dashboard/purchase-orders/invoices" element={<InvoicesPage />} />
+            <Route path="/dashboard/purchase-orders/:id" element={<OrderDetailPage />} />
+            <Route path="/dashboard/procurement" element={<PurchasesPricingPage />} />
+            <Route path="/dashboard/procurement/suppliers" element={<SuppliersPage />} />
+          </Route>
 
           {/* Bank payments, unmatched queue and reconciliation */}
           <Route path="/dashboard/payments" element={<AccessGate><PaymentsPage /></AccessGate>} />
