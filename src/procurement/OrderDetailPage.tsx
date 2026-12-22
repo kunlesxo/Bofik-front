@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { approveInvoice, approveOrder, receiveGoods, recordInvoice, type PurchaseOrderRecord } from '../api/procurement'
 import { useProcurement } from './ProcurementFrame'
+import { ResolveDispute } from './ResolveDispute'
 import {
   APPROVE_ROLES,
   BUTTON_PRIMARY,
@@ -277,6 +278,15 @@ export default function OrderDetailPage() {
                         >
                           Approve
                         </button>
+                      )}
+                      {invoice.status === 'DISPUTED' && canApproveInvoices && (
+                        <ResolveDispute
+                          invoice={invoice}
+                          onResolved={async (message) => {
+                            await reload()
+                            setNotice(message)
+                          }}
+                        />
                       )}
                     </div>
                   </li>

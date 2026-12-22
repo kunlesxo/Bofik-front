@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { approveInvoice, type InvoiceRecord } from '../api/procurement'
 import { useProcurement } from './ProcurementFrame'
+import { ResolveDispute } from './ResolveDispute'
 import { BUTTON_SECONDARY, CARD, errorText, INPUT, INVOICE_APPROVE_ROLES, InvoiceStatusPill, naira } from './shared'
 
 type Filter = 'all' | InvoiceRecord['status']
@@ -145,6 +146,15 @@ export default function InvoicesPage() {
                         <button type="button" disabled={busy} onClick={() => approve(invoice)} className={BUTTON_SECONDARY}>
                           Approve
                         </button>
+                      )}
+                      {invoice.status === 'DISPUTED' && canApprove && (
+                        <ResolveDispute
+                          invoice={invoice}
+                          onResolved={async (message) => {
+                            await reload()
+                            setNotice(message)
+                          }}
+                        />
                       )}
                     </td>
                   </tr>
