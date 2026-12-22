@@ -70,6 +70,11 @@ export async function getInvoices(): Promise<InvoiceRecord[]> {
   return (await api.get<InvoiceRecord[]>('purchases/invoices/')).data
 }
 
+// Finance accepts a disputed invoice with a stated reason. The invoice becomes matched and can then be approved.
+export async function resolveInvoice(id: string, resolution_note: string): Promise<InvoiceRecord> {
+  return (await api.post<InvoiceRecord>(`purchases/invoices/${id}/resolve/`, { resolution_note })).data
+}
+
 export async function approveInvoice(id: string): Promise<InvoiceRecord> {
   return (await api.post<InvoiceRecord>(`purchases/invoices/${id}/approve/`)).data
 }
