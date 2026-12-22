@@ -15,9 +15,7 @@ export interface ActivityEvent {
 }
 
 export interface DailySale {
-  sold_at: string
-  status: 'PENDING' | 'RELEASED'
-  released_at: string | null
+  released_at: string
   reference: string
   customer: string
   location: { code: string; name: string }
