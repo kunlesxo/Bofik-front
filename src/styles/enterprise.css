@@ -1,0 +1,140 @@
+/* Bofik enterprise UI system — shared presentation layer.
+   Applied to existing role dashboards and operational pages; no workflow logic. */
+:root {
+  color-scheme: light;
+  --bf-ink: #142f42;
+  --bf-ink-2: #1d4055;
+  --bf-teal: #0e827b;
+  --bf-teal-bright: #16a394;
+  --bf-teal-soft: #e8f5f3;
+  --bf-canvas: #f4f7fa;
+  --bf-line: #e3eaf0;
+  --bf-muted: #718295;
+  --bf-shadow: 0 12px 34px rgb(17 43 61 / 5%);
+  --bf-shadow-hover: 0 18px 42px rgb(17 43 61 / 9%);
+}
+html { background: var(--bf-canvas); }
+body { color: #243749; background: var(--bf-canvas); }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+::placeholder { color: #9aa8b5; opacity: 1; }
+:focus-visible { outline: 2px solid #168f85; outline-offset: 3px; }
+
+/* Application frame */
+.bf-workspace { background: var(--bf-canvas); }
+.bf-sidebar {
+  background: linear-gradient(180deg, #102c3d 0%, #123448 54%, #102b3b 100%);
+  box-shadow: 16px 0 42px rgb(8 27 40 / 12%);
+}
+.bf-sidebar nav { scrollbar-color: rgb(148 163 184 / 28%) transparent; }
+.bf-sidebar nav > div > p { color: #8195a5; }
+.bf-topbar {
+  background: rgb(255 255 255 / 94%);
+  border-bottom-color: #e4ebf1;
+  box-shadow: 0 5px 24px rgb(16 42 60 / 4%);
+}
+.bf-workspace-main { width: 100%; }
+.bf-page { animation: bf-enter 280ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes bf-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.bf-nav-link { min-height: 42px; border: 1px solid transparent; border-radius: 10px; transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.bf-nav-link[data-active="true"] { background: rgb(36 179 164 / 13%); border-color: rgb(75 190 177 / 16%); box-shadow: inset 3px 0 #40b9aa; }
+.bf-nav-link:not([data-active="true"]):hover { transform: translateX(2px); }
+
+/* Page headers and hierarchy */
+.bf-page-header { border-bottom: 1px solid #e1e9ef; padding-bottom: 22px; margin-bottom: 2px; }
+.bf-page-header h1 { color: #132f42; font-size: clamp(23px, 2vw, 30px); font-weight: 760; letter-spacing: -.045em; line-height: 1.15; }
+.bf-page-header p { max-width: 760px; }
+.bf-page-header > div > p:first-child { color: #0d827a; font-size: 10px; font-weight: 800; letter-spacing: .17em; }
+main h1, main h2, main h3 { letter-spacing: -.025em; }
+main h2 { color: #18384c; }
+main section, main article { scroll-margin-top: 96px; }
+
+/* Dashboard surfaces */
+.bf-panel {
+  border-color: #e2e9ef;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgb(17 43 61 / 3%);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.bf-panel:hover { border-color: #d5e2e9; box-shadow: var(--bf-shadow); }
+.bf-panel > div:first-child { border-bottom-color: #edf1f5; }
+.bf-stat-card {
+  min-height: 142px;
+  border-color: #e1e9ef;
+  border-radius: 17px;
+  box-shadow: 0 4px 18px rgb(17 43 61 / 4%);
+}
+.bf-stat-card:hover { border-color: #b9d9d5; box-shadow: var(--bf-shadow-hover); transform: translateY(-3px); }
+.bf-stat-card p.text-3xl { font-size: clamp(25px, 2.4vw, 34px); letter-spacing: -.045em; }
+
+/* Data tables across all departments */
+.bf-data-table { border-radius: 12px; }
+.bf-data-table table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+.bf-data-table thead tr { background: #f6f9fb; }
+.bf-data-table thead th {
+  padding: 12px 13px;
+  color: #687b8d;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid #e5ebf0;
+}
+.bf-data-table tbody td { padding: 13px; border-bottom: 1px solid #edf1f5; color: #43576a; vertical-align: middle; }
+.bf-data-table tbody tr:last-child td { border-bottom: 0; }
+.bf-data-table tbody tr { transition: background 140ms ease; }
+.bf-data-table tbody tr:hover { background: #f5faf9; }
+
+/* Forms and buttons used by dedicated operational pages */
+main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+main select, main textarea,
+form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+form select, form textarea {
+  border-color: #dce5eb;
+  border-radius: 10px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+main input:focus, main select:focus, main textarea:focus,
+form input:focus, form select:focus, form textarea:focus {
+  border-color: #16877f;
+  box-shadow: 0 0 0 3px rgb(22 135 127 / 10%);
+  outline: none;
+}
+main label, form label { color: #526477; }
+main button, form button { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+main button:active, form button:active { transform: translateY(1px); }
+main button:disabled, form button:disabled { cursor: not-allowed; opacity: .58; }
+
+/* Cards, filters, data visualizations, and status treatments */
+main [class*="rounded-"][class*="border"][class*="bg-white"] { transition: border-color 180ms ease, box-shadow 180ms ease; }
+main [class*="shadow-sm"] { box-shadow: 0 3px 12px rgb(20 47 66 / 4%); }
+main [class*="rounded-full"][class*="text-xs"],
+main [class*="rounded-full"][class*="text-[10px]"] { font-weight: 700; letter-spacing: .015em; }
+main svg { flex-shrink: 0; }
+main a { text-underline-offset: 3px; }
+
+/* Procurement and other nested workspaces */
+main [role="tablist"] { border-bottom-color: #e4ebf0; }
+main [role="tab"][aria-selected="true"] { color: #087e76; border-color: #0e9186; }
+main hr { border-color: #e7edf2; }
+
+/* Responsive operational workspace */
+@media (max-width: 1024px) {
+  .bf-workspace-main { padding-left: 22px; padding-right: 22px; }
+}
+@media (max-width: 768px) {
+  .bf-workspace-main { padding: 20px 15px 28px !important; }
+  .bf-topbar { height: 66px; padding-left: 14px; padding-right: 14px; }
+  .bf-page-header { align-items: flex-start; gap: 14px; padding-bottom: 17px; }
+  .bf-page-header h1 { font-size: 23px; }
+  .bf-panel { padding: 16px; border-radius: 14px; }
+  .bf-stat-card { min-height: 126px; padding: 16px; }
+  .bf-data-table { overflow-x: auto; }
+  .bf-data-table table { min-width: 650px; }
+  main [class*="grid-cols-"] { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
