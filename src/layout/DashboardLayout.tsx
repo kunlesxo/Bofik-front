@@ -148,7 +148,7 @@ export default function DashboardLayout() {
   )
 
   return (
-    <div className="min-h-screen bg-[#f4f6f8] text-slate-800">
+    <div className="bf-workspace min-h-screen bg-[#f4f6f8] text-slate-800">
       {sidebarOpen && (
         <button
           type="button"
@@ -159,7 +159,7 @@ export default function DashboardLayout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[286px] flex-col bg-[#102b3b] text-white shadow-2xl shadow-slate-950/10 transition-transform duration-300 lg:translate-x-0 ${
+        className={`bf-sidebar fixed inset-y-0 left-0 z-50 flex w-[286px] flex-col bg-[#102b3b] text-white shadow-2xl shadow-slate-950/10 transition-transform duration-300 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -323,7 +323,7 @@ export default function DashboardLayout() {
       </aside>
 
       <div className="min-h-screen lg:pl-[286px]">
-        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-5 backdrop-blur-xl sm:px-8">
+        <header className="bf-topbar sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-5 backdrop-blur-xl sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -384,7 +384,7 @@ export default function DashboardLayout() {
           </div>
         </header>
 
-        <main className="mx-auto min-h-[calc(100vh-76px)] max-w-[1800px] px-5 py-7 sm:px-8 sm:py-9 xl:px-10">
+        <main className="bf-workspace-main mx-auto min-h-[calc(100vh-76px)] max-w-[1800px] px-5 py-7 sm:px-8 sm:py-9 xl:px-10">
           {/* keyed by path so every page change eases in */}
           <div key={location.pathname} className="bf-page">
             <Outlet context={profile} />
