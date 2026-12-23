@@ -61,6 +61,8 @@ export default function ExecutiveDashboard({ profile }: { profile: StaffProfile 
     setFeed([])
 
     async function poll() {
+      if (cancelled) return
+
       try {
         const events = await getActivityFeed({
           location: branch || undefined,
@@ -77,6 +79,8 @@ export default function ExecutiveDashboard({ profile }: { profile: StaffProfile 
           }
         }
         setCheckedAt(new Date())
+        // A full batch means more events are waiting: read the next one now.
+        if (events.length === FEED_LIMIT) void poll()
       } catch {
         // Keep the last good feed on screen; the next poll retries.
       }
