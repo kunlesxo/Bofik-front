@@ -199,3 +199,53 @@ main hr { border-color: #e7edf2; }
   .bf-executive-header input, .bf-executive-header select { min-width: 0; max-width: 100%; }
   .bf-executive-surface { border-radius: 14px; }
 }
+
+
+/* Department identity: shared components, distinct operational character. */
+.bf-role-dashboard[data-dashboard="EXECUTIVE OFFICE"] { --bf-dashboard-accent: #b58a43; }
+.bf-role-dashboard[data-dashboard="EXECUTIVE OFFICE"] .bf-hero {
+  background: radial-gradient(circle at 88% 12%, rgb(203 166 98 / 25%), transparent 28%), linear-gradient(118deg, #172d3d 0%, #25465a 58%, #6d5a39 100%);
+}
+.bf-role-dashboard[data-dashboard="FINANCE CONTROL"],
+.bf-role-dashboard[data-dashboard="ACCOUNTS WORKBENCH"] { --bf-dashboard-accent: #278b83; }
+.bf-role-dashboard[data-dashboard="FINANCE CONTROL"] .bf-hero,
+.bf-role-dashboard[data-dashboard="ACCOUNTS WORKBENCH"] .bf-hero {
+  background: radial-gradient(circle at 88% 10%, rgb(44 180 158 / 23%), transparent 27%), linear-gradient(118deg, #102f3d 0%, #14535a 62%, #167c76 100%);
+}
+.bf-role-dashboard[data-dashboard="OPERATIONS COMMAND"],
+.bf-role-dashboard[data-dashboard="WAREHOUSE CONTROL"],
+.bf-role-dashboard[data-dashboard="SITE OPERATIONS"] { --bf-dashboard-accent: #397fa5; }
+.bf-role-dashboard[data-dashboard="OPERATIONS COMMAND"] .bf-hero,
+.bf-role-dashboard[data-dashboard="WAREHOUSE CONTROL"] .bf-hero,
+.bf-role-dashboard[data-dashboard="SITE OPERATIONS"] .bf-hero {
+  background: radial-gradient(circle at 88% 10%, rgb(93 173 215 / 25%), transparent 28%), linear-gradient(118deg, #102d42 0%, #174b68 60%, #286e91 100%);
+}
+.bf-role-dashboard[data-dashboard="INVENTORY CONTROL"],
+.bf-role-dashboard[data-dashboard="STOCK DESK"] { --bf-dashboard-accent: #638b55; }
+.bf-role-dashboard[data-dashboard="INVENTORY CONTROL"] .bf-hero,
+.bf-role-dashboard[data-dashboard="STOCK DESK"] .bf-hero {
+  background: radial-gradient(circle at 88% 10%, rgb(146 190 107 / 23%), transparent 28%), linear-gradient(118deg, #1c3440 0%, #315947 61%, #55794b 100%);
+}
+.bf-role-dashboard[data-dashboard="PROCUREMENT"] { --bf-dashboard-accent: #a77b48; }
+.bf-role-dashboard[data-dashboard="PROCUREMENT"] .bf-hero {
+  background: radial-gradient(circle at 88% 10%, rgb(210 166 103 / 24%), transparent 28%), linear-gradient(118deg, #263747 0%, #5c4c3b 62%, #8a6941 100%);
+}
+.bf-role-dashboard[data-dashboard="SALES COMMAND"],
+.bf-role-dashboard[data-dashboard="MY SALES DESK"] { --bf-dashboard-accent: #168f8c; }
+.bf-role-dashboard[data-dashboard="SALES COMMAND"] .bf-hero,
+.bf-role-dashboard[data-dashboard="MY SALES DESK"] .bf-hero {
+  background: radial-gradient(circle at 88% 10%, rgb(38 196 175 / 25%), transparent 28%), linear-gradient(118deg, #102d3d 0%, #155364 58%, #0e827b 100%);
+}
+.bf-role-dashboard[data-dashboard="CUSTOMER CARE"],
+.bf-role-dashboard[data-dashboard="SUPPORT DESK"] { --bf-dashboard-accent: #8874b3; }
+.bf-role-dashboard[data-dashboard="CUSTOMER CARE"] .bf-hero,
+.bf-role-dashboard[data-dashboard="SUPPORT DESK"] .bf-hero {
+  background: radial-gradient(circle at 88% 10%, rgb(171 151 220 / 24%), transparent 28%), linear-gradient(118deg, #1e3045 0%, #3c4669 60%, #625b8b 100%);
+}
+.bf-role-dashboard[data-dashboard="BRANCH OPERATIONS"] .bf-hero {
+  background: radial-gradient(circle at 88% 10%, rgb(225 178 102 / 24%), transparent 28%), linear-gradient(118deg, #1c3441 0%, #365465 60%, #846b43 100%);
+}
+.bf-role-dashboard[data-dashboard="GENERAL MANAGEMENT"] .bf-hero {
+  background: radial-gradient(circle at 88% 10%, rgb(57 190 173 / 24%), transparent 28%), linear-gradient(118deg, #102b3b 0%, #17495a 58%, #147b75 100%);
+}
+.bf-role-dashboard .bf-stat-card::after { background: linear-gradient(90deg, transparent, var(--bf-dashboard-accent), transparent); }
