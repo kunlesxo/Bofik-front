@@ -91,6 +91,214 @@ function TableWidget({
     return <SkeletonRows />
   }
 
+  if (widget.table === 'openSales') {
+    const state = snapshot.salesOrders
+    const places = snapshot.locations
+
+    if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
+
+    const names = new Map<string, string>()
+
+    // Sales orders carry the branch code, not its id.
+    if (places?.status === 'ready') {
+      places.data.forEach((l) => names.set(l.code, l.name))
+    }
+
+    const rows = state.data
+      .filter((o) => o.status === 'PENDING')
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, limit)
+
+    return (
+      <DataTable
+        rows={rows}
+        rowKey={(o) => o.reference}
+        empty="No open orders."
+        columns={[
+          {
+            header: 'Order',
+            cell: (o) => <span className="font-mono text-xs">{o.reference}</span>,
+          },
+          { header: 'Customer', cell: (o) => o.customer_name },
+          { header: 'Branch', cell: (o) => names.get(o.location) ?? o.location },
+          {
+            header: 'Amount',
+            className: 'text-right',
+            cell: (o) => formatNaira(o.total_amount),
+          },
+          {
+            header: 'Payment',
+            cell: (o) => (
+              <Badge tone={o.payment_status === 'PAID' ? 'emerald' : 'amber'}>
+                {o.payment_status.toLowerCase()}
+              </Badge>
+            ),
+          },
+        ]}
+      />
+    )
+  }
+
+  if (widget.table === 'purchaseOrders') {
+    const state = snapshot.purchaseOrders
+
+    if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
+
+    const tone = (status: string) =>
+      status === 'RECEIVED'
+        ? 'emerald'
+        : status === 'AWAITING_APPROVAL'
+          ? 'amber'
+          : 'slate'
+
+    return (
+      <DataTable
+        rows={state.data
+          .filter((po) => po.status !== 'CANCELLED')
+          .slice(0, limit)}
+        rowKey={(po) => po.id}
+        empty="No purchase orders yet."
+        columns={[
+          {
+            header: 'Reference',
+            cell: (po) => <span className="font-mono text-xs">{po.reference}</span>,
+          },
+          { header: 'Supplier', cell: (po) => po.supplier.name },
+          { header: 'Branch', cell: (po) => po.location.name },
+          {
+            header: 'Amount',
+            className: 'text-right',
+            cell: (po) => formatNaira(po.total_amount),
+          },
+          {
+            header: 'Status',
+            cell: (po) => (
+              <Badge tone={tone(po.status)}>
+                {po.status.replace(/_/g, ' ').toLowerCase()}
+              </Badge>
+            ),
+          },
+        ]}
+      />
+    )
+  }
+
+  if (widget.table === 'unmatchedPayments') {
+    const state = snapshot.unmatchedPayments
+
+    if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
+
+    return (
+      <DataTable
+        rows={state.data.slice(0, limit)}
+        rowKey={(p) => p.id}
+        empty="No payments waiting to be matched."
+        columns={[
+          {
+            header: 'Reference',
+            cell: (p) => (
+              <span className="font-mono text-xs">{p.provider_reference}</span>
+            ),
+          },
+          {
+            header: 'Account',
+            cell: (p) => (
+              <span className="font-mono text-xs">{p.account_number}</span>
+            ),
+          },
+          {
+            header: 'Amount',
+            className: 'text-right',
+            cell: (p) => formatNaira(p.amount),
+          },
+          {
+            header: 'Received',
+            cell: (p) =>
+              new Date(p.received_at).toLocaleString('en-NG', {
+                day: 'numeric',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+          },
+        ]}
+      />
+    )
+  }
+
+  if (widget.table === 'supplierPerformance') {
+    const state = snapshot.purchaseOrders
+
+    if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
+
+    // Units received against units ordered, per supplier. Lead times are
+    // not recorded yet, so this is the fill rate only.
+    const bySupplier = new Map<
+      string,
+      { name: string; orders: number; ordered: number; received: number }
+    >()
+
+    for (const po of state.data) {
+      if (po.status === 'CANCELLED') continue
+
+      const row = bySupplier.get(po.supplier.id) ?? {
+        name: po.supplier.name,
+        orders: 0,
+        ordered: 0,
+        received: 0,
+      }
+
+      row.orders += 1
+
+      for (const line of po.lines) {
+        row.ordered += line.quantity_ordered
+        row.received += line.quantity_received
+      }
+
+      bySupplier.set(po.supplier.id, row)
+    }
+
+    const rows = [...bySupplier.values()]
+      .sort((a, b) => b.orders - a.orders)
+      .slice(0, limit)
+      .map((row) => ({
+        ...row,
+        fill: row.ordered ? Math.round((row.received / row.ordered) * 100) : 0,
+      }))
+
+    return (
+      <DataTable
+        rows={rows}
+        rowKey={(row) => row.name}
+        empty="No supplier orders yet."
+        columns={[
+          { header: 'Supplier', cell: (row) => row.name },
+          {
+            header: 'Orders',
+            className: 'text-right',
+            cell: (row) => row.orders,
+          },
+          {
+            header: 'Units received',
+            className: 'text-right',
+            cell: (row) => `${row.received} of ${row.ordered}`,
+          },
+          {
+            header: 'Fill rate',
+            className: 'text-right',
+            cell: (row) => (
+              <Badge
+                tone={row.fill >= 95 ? 'emerald' : row.fill >= 80 ? 'amber' : 'rose'}
+              >
+                {row.fill}%
+              </Badge>
+            ),
+          },
+        ]}
+      />
+    )
+  }
+
   if (widget.table === 'priceList') {
     const state = snapshot.products
 
@@ -482,6 +690,7 @@ function WidgetView({
                 tone={item.tone}
                 hint={item.hint}
                 awaiting={item.awaiting}
+                format={item.format === 'naira' ? formatNaira : undefined}
                 loading={source ? isLoading(snapshot, source) : false}
                 value={item.metric ? metric(item.metric, snapshot) : null}
               />

@@ -15,6 +15,20 @@ import {
 } from '../api/notifications'
 import { getBrands, getProducts, type Brand, type Product } from '../api/products'
 import { getStaff, type StaffMember } from '../api/staff'
+import { getDailySalesReport, type DailySalesReport } from '../api/activity'
+import {
+  getInvoices,
+  getOrders,
+  type InvoiceRecord,
+  type PurchaseOrderRecord,
+} from '../api/procurement'
+import { getUnmatchedPayments, type BankPayment } from '../api/payments'
+import { getSalesOrders, type SalesOrder } from '../api/unitcodes'
+
+// The viewer's local calendar day, as YYYY-MM-DD.
+export function localToday(): string {
+  return new Date().toLocaleDateString('en-CA')
+}
 
 export interface SourceData {
   staff: StaffMember[]
@@ -25,6 +39,11 @@ export interface SourceData {
   transfers: TransferSummary[]
   customers: CustomerSummary[]
   notifications: NotificationList
+  salesOrders: SalesOrder[]
+  dailySales: DailySalesReport
+  purchaseOrders: PurchaseOrderRecord[]
+  invoices: InvoiceRecord[]
+  unmatchedPayments: BankPayment[]
 }
 
 export type SourceKey = keyof SourceData
@@ -47,4 +66,9 @@ export const loaders: { [K in SourceKey]: () => Promise<SourceData[K]> } = {
   transfers: () => getTransfers(),
   customers: () => getCustomers(),
   notifications: () => listNotifications({ limit: 8 }),
+  salesOrders: () => getSalesOrders(),
+  dailySales: () => getDailySalesReport({ date: localToday() }),
+  purchaseOrders: () => getOrders(),
+  invoices: () => getInvoices(),
+  unmatchedPayments: () => getUnmatchedPayments(),
 }
