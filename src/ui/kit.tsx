@@ -42,7 +42,7 @@ export function Panel({
   return (
     <section
       style={stagger(index)}
-      className={`bf-rise rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgb(15_23_42/4%)] transition-shadow duration-200 hover:shadow-[0_4px_16px_rgb(15_23_42/6%)] ${className}`}
+      className={`bf-panel bf-rise rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgb(15_23_42/4%)] transition-shadow duration-200 hover:shadow-[0_4px_16px_rgb(15_23_42/6%)] ${className}`}
     >
       {(title || action) && (
         <div className="mb-4 flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
@@ -133,7 +133,7 @@ export function StatCard({
   return (
     <div
       style={stagger(index)}
-      className="bf-rise bf-lift relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm"
+      className="bf-stat-card bf-rise bf-lift relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm"
     >
       <div
         className={`bf-drift pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full blur-2xl ${style.glow}`}
@@ -498,7 +498,7 @@ export function PageHeader({
   action?: ReactNode
 }) {
   return (
-    <div className="bf-rise flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
+    <div className="bf-page-header bf-rise flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
       <div>
         {eyebrow && (
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--surface-accent-strong)]">
@@ -713,7 +713,7 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="-mx-1 overflow-x-auto">
+    <div className="bf-data-table -mx-1 overflow-x-auto">
       <table className="w-full text-left text-[12px]">
         <thead>
           <tr className="border-b border-slate-200 bg-slate-50/80 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
