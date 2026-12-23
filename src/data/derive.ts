@@ -1,5 +1,5 @@
 import type { BarRow } from '../ui/kit'
-import type { Snapshot, SourceKey } from './sources'
+import { localToday, type Snapshot, type SourceKey } from './sources'
 
 export type MetricKey =
   | 'branches'
@@ -17,6 +17,14 @@ export type MetricKey =
   | 'transfersCompleted'
   | 'unread'
   | 'customers'
+  | 'salesOrdersToday'
+  | 'salesValueToday'
+  | 'paymentsVerifiedToday'
+  | 'purchaseOrders'
+  | 'purchaseOrdersAwaitingApproval'
+  | 'purchaseOrdersAwaitingReceipt'
+  | 'approvedInvoiceValue'
+  | 'unmatchedPayments'
 
 export type BarMetric =
   | 'stockByLocation'
@@ -24,6 +32,9 @@ export type BarMetric =
   | 'productsByBrand'
   | 'transfersByStatus'
   | 'locationsByType'
+  | 'salesByBranch'
+  | 'salesByDay'
+  | 'productsSold'
 
 export type RingMetric =
   | 'transferCompletion'
@@ -46,6 +57,14 @@ export const METRIC_SOURCE: Record<MetricKey, SourceKey> = {
   transfersCompleted: 'transfers',
   unread: 'notifications',
   customers: 'customers',
+  salesOrdersToday: 'salesOrders',
+  salesValueToday: 'dailySales',
+  paymentsVerifiedToday: 'dailySales',
+  purchaseOrders: 'purchaseOrders',
+  purchaseOrdersAwaitingApproval: 'purchaseOrders',
+  purchaseOrdersAwaitingReceipt: 'purchaseOrders',
+  approvedInvoiceValue: 'invoices',
+  unmatchedPayments: 'unmatchedPayments',
 }
 
 export const BAR_SOURCE: Record<BarMetric, SourceKey> = {
@@ -54,6 +73,9 @@ export const BAR_SOURCE: Record<BarMetric, SourceKey> = {
   productsByBrand: 'products',
   transfersByStatus: 'transfers',
   locationsByType: 'locations',
+  salesByBranch: 'dailySales',
+  salesByDay: 'salesOrders',
+  productsSold: 'dailySales',
 }
 
 export const RING_SOURCE: Record<RingMetric, SourceKey> = {
@@ -63,6 +85,11 @@ export const RING_SOURCE: Record<RingMetric, SourceKey> = {
 }
 
 const OPEN_TRANSFER = ['DRAFT', 'DISPATCHED', 'PARTIALLY_RECEIVED']
+
+// The viewer's local calendar day (YYYY-MM-DD) of an ISO timestamp.
+function localDay(iso: string | null): string | null {
+  return iso ? new Date(iso).toLocaleDateString('en-CA') : null
+}
 
 export function isLoading(snapshot: Snapshot, key: SourceKey): boolean {
   const state = snapshot[key]
@@ -139,6 +166,52 @@ export function metric(key: MetricKey, s: Snapshot): number | null {
         : null
     case 'customers':
       return s.customers?.status === 'ready' ? s.customers.data.length : null
+    case 'salesOrdersToday':
+      return s.salesOrders?.status === 'ready'
+        ? s.salesOrders.data.filter(
+            (o) =>
+              o.status !== 'CANCELLED' &&
+              localDay(o.created_at) === localToday(),
+          ).length
+        : null
+    case 'salesValueToday':
+      return s.dailySales?.status === 'ready'
+        ? num(s.dailySales.data.totals.value)
+        : null
+    case 'paymentsVerifiedToday':
+      return s.dailySales?.status === 'ready'
+        ? new Set(s.dailySales.data.sales.map((sale) => sale.reference)).size
+        : null
+    case 'purchaseOrders':
+      return s.purchaseOrders?.status === 'ready'
+        ? s.purchaseOrders.data.filter((po) => po.status !== 'CANCELLED')
+            .length
+        : null
+    case 'purchaseOrdersAwaitingApproval':
+      return s.purchaseOrders?.status === 'ready'
+        ? s.purchaseOrders.data.filter(
+            (po) => po.status === 'AWAITING_APPROVAL',
+          ).length
+        : null
+    case 'purchaseOrdersAwaitingReceipt':
+      return s.purchaseOrders?.status === 'ready'
+        ? s.purchaseOrders.data.filter(
+            (po) =>
+              po.status === 'APPROVED' || po.status === 'PARTLY_RECEIVED',
+          ).length
+        : null
+    case 'approvedInvoiceValue':
+      // The invoice list has no "paid" status, so this is the value of
+      // approved invoices, not what is still owed.
+      return s.invoices?.status === 'ready'
+        ? s.invoices.data
+            .filter((invoice) => invoice.status === 'APPROVED')
+            .reduce((sum, invoice) => sum + num(invoice.total_amount), 0)
+        : null
+    case 'unmatchedPayments':
+      return s.unmatchedPayments?.status === 'ready'
+        ? s.unmatchedPayments.data.length
+        : null
   }
 }
 
@@ -216,6 +289,55 @@ export function bars(key: BarMetric, s: Snapshot): BarRow[] | null {
               .map((l) => TYPE_LABEL[l.location_type] ?? l.location_type),
           )
         : null
+    case 'salesByBranch':
+      return s.dailySales?.status === 'ready'
+        ? s.dailySales.data.by_branch
+            .filter((b) => num(b.value) > 0)
+            .map((b) => ({ label: b.name, value: num(b.value) }))
+            .sort((a, b) => b.value - a.value)
+        : null
+    case 'productsSold':
+      return s.dailySales?.status === 'ready'
+        ? s.dailySales.data.by_product
+            .filter((p) => p.units > 0)
+            .map((p) => ({ label: p.product, value: p.units }))
+            .sort((a, b) => b.value - a.value)
+            .slice(0, 8)
+        : null
+    case 'salesByDay': {
+      if (s.salesOrders?.status !== 'ready') return null
+
+      // The last seven local days, oldest first, paid sales only.
+      const days: string[] = []
+
+      for (let back = 6; back >= 0; back--) {
+        const day = new Date()
+
+        day.setDate(day.getDate() - back)
+        days.push(day.toLocaleDateString('en-CA'))
+      }
+
+      const totals = new Map(days.map((day) => [day, 0]))
+
+      for (const order of s.salesOrders.data) {
+        if (order.payment_status !== 'PAID' || order.status === 'CANCELLED') {
+          continue
+        }
+
+        const day = localDay(order.paid_at)
+
+        if (day && totals.has(day)) {
+          totals.set(day, (totals.get(day) ?? 0) + num(order.total_amount))
+        }
+      }
+
+      return days.map((day) => ({
+        label: new Date(`${day}T12:00:00`).toLocaleDateString('en-NG', {
+          weekday: 'short',
+        }),
+        value: totals.get(day) ?? 0,
+      }))
+    }
   }
 }
 
