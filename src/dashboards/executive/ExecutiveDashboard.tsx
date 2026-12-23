@@ -98,8 +98,8 @@ export default function ExecutiveDashboard({ profile }: { profile: StaffProfile 
   const networkValue = report ? Number(report.totals.value) : 0
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
+    <div className="bf-executive-dashboard space-y-6">
+      <header className="bf-executive-header flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
             {profile.primary_role}
@@ -145,14 +145,14 @@ export default function ExecutiveDashboard({ profile }: { profile: StaffProfile 
         </p>
       )}
 
-      <section className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-3">
+      <section className="bf-executive-kpis grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-3">
         <Figure label="Units sold" value={formatNumber(report?.totals.units ?? 0)} />
         <Figure label="Sales value" value={formatNaira(networkValue)} />
         <Figure label="Orders paid" value={formatNumber(orderCount)} />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <section className="rounded-lg border border-slate-200 bg-white lg:col-span-3">
+      <div className="bf-executive-grid grid gap-6 lg:grid-cols-5">
+        <section className="bf-executive-surface rounded-2xl border border-slate-200 bg-white lg:col-span-3">
           <SectionHeader title="By branch" note={`${report?.by_branch.length ?? 0} selling`} />
           {report && report.by_branch.length > 0 ? (
             <table className="w-full text-sm">
@@ -209,7 +209,7 @@ export default function ExecutiveDashboard({ profile }: { profile: StaffProfile 
           )}
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white lg:col-span-2">
+        <section className="bf-executive-surface rounded-2xl border border-slate-200 bg-white lg:col-span-2">
           <SectionHeader title="Live activity" note="Every unit movement, as it happens" />
           {feed.length > 0 ? (
             <ol className="max-h-[32rem] divide-y divide-slate-100 overflow-y-auto">
@@ -236,7 +236,7 @@ export default function ExecutiveDashboard({ profile }: { profile: StaffProfile 
         </section>
       </div>
 
-      <section className="rounded-lg border border-slate-200 bg-white">
+      <section className="bf-executive-surface rounded-2xl border border-slate-200 bg-white">
         <SectionHeader
           title="Units sold"
           note={`${report?.sales.length ?? 0} sales · ${formatNumber(report?.totals.units ?? 0)} units · ${day === todayISO() ? 'today' : day}`}
