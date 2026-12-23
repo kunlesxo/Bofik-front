@@ -18,8 +18,10 @@ import {
   Warehouse,
 } from 'lucide-react'
 
-import type { LinkSpec } from '../dashboards/shared/spec'
+import type { LinkSpec, Placed } from '../dashboards/shared/spec'
 import type { ModulePageSpec } from './specs'
+
+type PipelineSteps = Extract<Placed, { type: 'pipeline' }>['steps']
 
 const RECON = [
   { label: 'Sales reps report', detail: 'Daily sales and supporting transactions.', awaiting: 'Sales' },
@@ -28,11 +30,11 @@ const RECON = [
   { label: 'Finance manager reviews', detail: 'Open differences investigated.', awaiting: 'Finance' },
 ]
 
-const BUYING = [
+const BUYING: PipelineSteps = [
   { label: 'Requisition', detail: 'A department asks for goods.', awaiting: 'Procurement' },
-  { label: 'Approval', detail: 'Management approves the purchase.', awaiting: 'Procurement' },
-  { label: 'Purchase order', detail: 'An order goes to the supplier.', awaiting: 'Procurement' },
-  { label: 'Goods receipt', detail: 'The warehouse verifies delivery.', awaiting: 'Procurement' },
+  { label: 'Approval', detail: 'Management approves the purchase.', metric: 'purchaseOrdersAwaitingApproval' },
+  { label: 'Purchase order', detail: 'An order goes to the supplier.', metric: 'purchaseOrders' },
+  { label: 'Goods receipt', detail: 'The warehouse verifies delivery.', metric: 'purchaseOrdersAwaitingReceipt' },
 ]
 
 const GM_LINKS: LinkSpec[] = [
@@ -70,7 +72,7 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
       { type: 'table', title: 'Every product, across every location', subtitle: 'Total units and where they are held', table: 'stockByProduct', limit: 10, span: 3, link: { label: 'Full inventory', path: '/dashboard/inventory' } },
       { type: 'table', title: 'Branch overview', subtitle: 'Each branch and who runs it', table: 'locations', locationType: 'BRANCH', limit: 8, span: 2, link: { label: 'Manage branches', path: '/dashboard/branches' } },
       { type: 'bars', title: 'Products by brand', bars: 'productsByBrand', tone: 'violet' },
-      { type: 'awaiting', title: 'Orders', subtitle: 'Walk-in and online, all branches', module: 'Orders', shape: 'rows' },
+      { type: 'table', title: 'Orders', subtitle: 'Walk-in and online, all branches', table: 'recentSales', limit: 6, span: 2 },
       { type: 'awaiting', title: 'Payments', subtitle: 'Verified against the bank', module: 'Payments', shape: 'ring' },
       { type: 'awaiting', title: 'Transactions', subtitle: 'Money in and out', module: 'Accounting', shape: 'line' },
     ],
@@ -98,7 +100,7 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
       { type: 'bars', title: 'People by department', bars: 'staffByDepartment', tone: 'violet' },
       { type: 'table', title: 'People', subtitle: 'Staff across the company', table: 'staff', limit: 6, span: 2, link: { label: 'All staff', path: '/dashboard/staff' } },
       { type: 'ring', title: 'Workforce active', ring: 'staffActive', tone: 'violet' },
-      { type: 'awaiting', title: 'Company sales', subtitle: 'All branches combined', module: 'Sales', shape: 'columns', span: 3 },
+      { type: 'bars', title: 'Company sales', subtitle: 'Paid sales today, all branches combined.', bars: 'salesByBranch', tone: 'emerald', span: 3, format: 'naira' },
     ],
   },
 
@@ -207,13 +209,13 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
       {
         type: 'kpis',
         items: [
-          { label: 'Revenue', icon: Wallet, tone: 'emerald', awaiting: 'Accounting' },
+          { label: 'Revenue', icon: Wallet, tone: 'emerald', metric: 'salesValueToday', format: 'naira', hint: 'Paid sales today' },
           { label: 'Collections', icon: CreditCard, tone: 'teal', awaiting: 'Payments' },
           { label: 'Receivables', icon: FileText, tone: 'amber', awaiting: 'Accounting' },
-          { label: 'Payables', icon: Handshake, tone: 'violet', awaiting: 'Procurement' },
+          { label: 'Payables', icon: Handshake, tone: 'violet', metric: 'approvedInvoiceValue', format: 'naira', hint: 'Approved supplier invoices' },
         ],
       },
-      { type: 'awaiting', title: 'Revenue by branch', module: 'Accounting', shape: 'columns', span: 2 },
+      { type: 'bars', title: 'Revenue by branch', subtitle: 'Paid sales today, per branch.', bars: 'salesByBranch', tone: 'emerald', span: 2, format: 'naira' },
       { type: 'awaiting', title: 'Collection rate', module: 'Payments', shape: 'ring' },
       { type: 'pipeline', title: 'How each day is verified', steps: RECON, span: 3 },
       { type: 'awaiting', title: 'Supplier payables', module: 'Procurement', shape: 'rows', span: 2 },
@@ -232,8 +234,8 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
         type: 'kpis',
         items: [
           { label: 'Entries posted', icon: Wallet, tone: 'emerald', awaiting: 'Accounting' },
-          { label: 'Payments matched', icon: CreditCard, tone: 'teal', awaiting: 'Payments' },
-          { label: 'Open differences', icon: ShieldCheck, tone: 'rose', awaiting: 'Finance' },
+          { label: 'Payments matched', icon: CreditCard, tone: 'teal', metric: 'paymentsVerifiedToday', hint: 'Verified today' },
+          { label: 'Payments to match', icon: ShieldCheck, tone: 'rose', metric: 'unmatchedPayments' },
         ],
       },
       { type: 'pipeline', title: 'Reconciliation steps', steps: RECON, span: 3 },
@@ -262,7 +264,7 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
       { type: 'bars', title: 'Stock by location', bars: 'stockByLocation', tone: 'teal' },
       { type: 'table', title: 'Stock by product', table: 'stockByProduct', limit: 10, span: 2, link: { label: 'Inventory', path: '/dashboard/inventory' } },
       { type: 'ring', title: 'Transfers received', ring: 'transferCompletion', tone: 'emerald' },
-      { type: 'awaiting', title: 'Branch sales', module: 'Sales', shape: 'columns', span: 3 },
+      { type: 'bars', title: 'Branch sales', subtitle: 'Paid sales today, per branch.', bars: 'salesByBranch', tone: 'emerald', span: 3, format: 'naira' },
     ],
   },
 
@@ -279,13 +281,13 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
           { label: 'Customers', icon: Users, tone: 'violet', metric: 'customers' },
           { label: 'Active products', icon: Package, tone: 'amber', metric: 'productsActive' },
           { label: 'Brands', icon: Tags, tone: 'teal', metric: 'brands' },
-          { label: 'Sales value', icon: Wallet, tone: 'emerald', awaiting: 'Sales' },
+          { label: 'Sales value', icon: Wallet, tone: 'emerald', metric: 'salesValueToday', format: 'naira', hint: 'Paid sales today' },
         ],
       },
       { type: 'table', title: 'Wholesale price list', table: 'priceList', limit: 10, span: 2, link: { label: 'Full price list', path: '/dashboard/price-list' } },
       { type: 'bars', title: 'Products by brand', bars: 'productsByBrand', tone: 'violet' },
       { type: 'awaiting', title: 'Sales by rep', module: 'Sales', shape: 'rows', span: 2 },
-      { type: 'awaiting', title: 'Orders by status', module: 'Orders', shape: 'ring' },
+      { type: 'ring', title: 'Orders by status', subtitle: 'Released out of all live orders.', ring: 'ordersReleased', tone: 'emerald' },
     ],
   },
 
@@ -302,7 +304,7 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
           { label: 'Products available', icon: Package, tone: 'amber', metric: 'productsActive' },
           { label: 'Brands', icon: Tags, tone: 'teal', metric: 'brands' },
           { label: 'Customers', icon: Users, tone: 'violet', metric: 'customers' },
-          { label: 'My orders', icon: ShoppingCart, tone: 'emerald', awaiting: 'Orders' },
+          { label: 'Orders today', icon: ShoppingCart, tone: 'emerald', metric: 'salesOrdersToday' },
         ],
       },
       { type: 'table', title: 'Wholesale and retail prices', table: 'priceList', limit: 12, span: 2, link: { label: 'Full price list', path: '/dashboard/price-list' } },
@@ -364,13 +366,13 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
           { label: 'Active products', icon: Package, tone: 'amber', metric: 'productsActive' },
           { label: 'Brands', icon: Tags, tone: 'violet', metric: 'brands' },
           { label: 'Units on hand', icon: Boxes, tone: 'teal', metric: 'unitsOnHand' },
-          { label: 'Open purchase orders', icon: FileText, tone: 'blue', awaiting: 'Procurement' },
+          { label: 'Open purchase orders', icon: FileText, tone: 'blue', metric: 'purchaseOrdersOpen' },
         ],
       },
       { type: 'pipeline', title: 'The buying cycle', steps: BUYING, span: 3 },
       { type: 'table', title: 'Catalogue and prices', table: 'priceList', limit: 8, span: 2, link: { label: 'Catalogue', path: '/dashboard/products' } },
       { type: 'bars', title: 'Where stock sits', bars: 'stockByLocation', tone: 'teal', empty: 'No stock has been recorded yet.' },
-      { type: 'awaiting', title: 'Spend by supplier', module: 'Procurement', shape: 'ring', span: 3 },
+      { type: 'bars', title: 'Spend by supplier', subtitle: 'Value of purchase orders raised.', bars: 'spendBySupplier', tone: 'violet', span: 3, format: 'naira' },
     ],
   },
 

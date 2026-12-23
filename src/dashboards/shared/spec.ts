@@ -28,9 +28,11 @@ export type TableKind =
   | 'staff'
   | 'stockByProduct'
   | 'openSales'
+  | 'recentSales'
   | 'purchaseOrders'
   | 'unmatchedPayments'
   | 'supplierPerformance'
+  | 'customers'
 
 export interface LinkSpec {
   label: string
@@ -48,6 +50,8 @@ export type Widget =
       bars: BarMetric
       tone?: Tone
       empty?: string
+      // Shows each value as naira. Defaults to a plain number.
+      format?: 'naira'
     }
   | {
       type: 'ring'
