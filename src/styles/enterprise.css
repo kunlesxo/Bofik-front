@@ -138,3 +138,64 @@ main hr { border-color: #e7edf2; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Role dashboards: a stronger editorial hierarchy shared by every department. */
+.bf-role-dashboard { --bf-dashboard-accent: #13877f; }
+.bf-role-dashboard .bf-hero {
+  isolation: isolate;
+  min-height: 220px;
+  padding: clamp(24px, 3vw, 38px);
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 88% 12%, rgb(36 179 164 / 23%), transparent 27%),
+    radial-gradient(circle at 72% 110%, rgb(31 111 129 / 25%), transparent 34%),
+    linear-gradient(118deg, #102b3b 0%, #173f52 58%, #0f6d6b 100%);
+  box-shadow: 0 18px 44px rgb(15 43 59 / 13%);
+}
+.bf-role-dashboard .bf-hero h1 { max-width: 760px; font-size: clamp(26px, 3vw, 36px); letter-spacing: -.045em; line-height: 1.12; }
+.bf-role-dashboard .bf-hero p { max-width: 650px; }
+.bf-role-dashboard .bf-role-widget-grid { align-items: stretch; gap: 18px; }
+.bf-role-dashboard .bf-role-widget-grid > div { min-width: 0; }
+.bf-role-dashboard .bf-panel { height: 100%; padding: clamp(16px, 1.8vw, 22px); }
+.bf-role-dashboard .bf-panel > div:first-child h2 { font-size: 14px; font-weight: 750; }
+.bf-role-dashboard .bf-panel > div:first-child p { color: #8292a1; }
+.bf-role-dashboard .bf-stat-card { min-height: 148px; padding: 20px; }
+.bf-role-dashboard .bf-stat-card::after {
+  position: absolute; right: 0; bottom: 0; left: 0; height: 3px;
+  content: ""; background: linear-gradient(90deg, rgb(19 135 127 / 0%), rgb(19 135 127 / 38%), rgb(19 135 127 / 0%));
+  opacity: .7;
+}
+.bf-role-dashboard .bf-panel table { min-width: 560px; }
+.bf-role-dashboard .bf-panel:has(.bf-data-table) { overflow: hidden; }
+.bf-role-dashboard .bf-panel:has(.bf-data-table) > div:first-child { margin-bottom: 14px; }
+
+/* Executive network dashboard: dedicated reporting workspace. */
+.bf-executive-dashboard { color: #20394b; }
+.bf-executive-header { padding: 0 0 20px; border-color: #dce6ec; }
+.bf-executive-header h1 { margin-top: 7px; font-size: clamp(26px, 3vw, 34px); font-weight: 800; letter-spacing: -.05em; color: #142f42; }
+.bf-executive-header input, .bf-executive-header select {
+  min-height: 40px; padding: 8px 12px; border: 1px solid #dbe5eb; border-radius: 10px;
+  background: white; color: #294357; box-shadow: 0 2px 6px rgb(20 47 66 / 3%);
+}
+.bf-executive-kpis { gap: 1px; border-color: #e0e8ee; background: #e0e8ee; box-shadow: 0 8px 24px rgb(20 47 66 / 5%); }
+.bf-executive-kpis > div { min-height: 112px; padding: 20px 22px; }
+.bf-executive-kpis > div p:first-child { font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: #8493a1; }
+.bf-executive-kpis > div p:last-child { margin-top: 8px; font-size: clamp(24px, 2.5vw, 32px); font-weight: 800; letter-spacing: -.045em; color: #15364a; }
+.bf-executive-surface { min-width: 0; overflow: hidden; border-color: #e0e8ee; box-shadow: 0 5px 20px rgb(20 47 66 / 4%); }
+.bf-executive-surface table thead { background: #f6f9fb; }
+.bf-executive-surface table th { padding-top: 13px; padding-bottom: 13px; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #77899a; }
+.bf-executive-surface table td { padding-top: 13px; padding-bottom: 13px; }
+.bf-executive-surface tbody tr { transition: background .15s ease; }
+.bf-executive-surface tbody tr:hover { background: #f5faf9; }
+@media (max-width: 768px) {
+  .bf-role-dashboard .bf-hero { min-height: 0; padding: 23px 20px; border-radius: 17px; }
+  .bf-role-dashboard .bf-role-widget-grid { gap: 13px; }
+  .bf-role-dashboard .bf-stat-card { min-height: 126px; }
+  .bf-executive-header { align-items: flex-start; }
+  .bf-executive-header > div:last-child { width: 100%; align-items: stretch; }
+  .bf-executive-header label { flex: 1 1 140px; justify-content: space-between; }
+  .bf-executive-header input, .bf-executive-header select { min-width: 0; max-width: 100%; }
+  .bf-executive-surface { border-radius: 14px; }
+}
