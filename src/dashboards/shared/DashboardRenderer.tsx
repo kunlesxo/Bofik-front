@@ -91,12 +91,13 @@ function TableWidget({
     return <SkeletonRows />
   }
 
-  if (widget.table === 'openSales') {
+  if (widget.table === 'openSales' || widget.table === 'recentSales') {
     const state = snapshot.salesOrders
     const places = snapshot.locations
 
     if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
 
+    const open = widget.table === 'openSales'
     const names = new Map<string, string>()
 
     // Sales orders carry the branch code, not its id.
@@ -104,8 +105,9 @@ function TableWidget({
       places.data.forEach((l) => names.set(l.code, l.name))
     }
 
+    // Open sales are the ones not yet released; recent sales keep every status.
     const rows = state.data
-      .filter((o) => o.status === 'PENDING')
+      .filter((o) => !open || o.status === 'PENDING')
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .slice(0, limit)
 
@@ -113,7 +115,7 @@ function TableWidget({
       <DataTable
         rows={rows}
         rowKey={(o) => o.reference}
-        empty="No open orders."
+        empty={open ? 'No open orders.' : 'No orders yet.'}
         columns={[
           {
             header: 'Order',
@@ -126,13 +128,62 @@ function TableWidget({
             className: 'text-right',
             cell: (o) => formatNaira(o.total_amount),
           },
+          open
+            ? {
+                header: 'Payment',
+                cell: (o) => (
+                  <Badge tone={o.payment_status === 'PAID' ? 'emerald' : 'amber'}>
+                    {o.payment_status.toLowerCase()}
+                  </Badge>
+                ),
+              }
+            : {
+                header: 'Status',
+                cell: (o) =>
+                  o.status === 'CANCELLED' ? (
+                    <Badge tone="rose">cancelled</Badge>
+                  ) : o.status === 'RELEASED' ? (
+                    <Badge tone="emerald">released</Badge>
+                  ) : o.payment_status === 'PAID' ? (
+                    <Badge tone="blue">ready to release</Badge>
+                  ) : (
+                    <Badge tone="amber">awaiting payment</Badge>
+                  ),
+              },
+        ]}
+      />
+    )
+  }
+
+  if (widget.table === 'customers') {
+    const state = snapshot.customers
+
+    if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
+
+    return (
+      <DataTable
+        rows={state.data.slice(0, limit)}
+        rowKey={(c) => c.id}
+        empty="No customers yet."
+        columns={[
           {
-            header: 'Payment',
-            cell: (o) => (
-              <Badge tone={o.payment_status === 'PAID' ? 'emerald' : 'amber'}>
-                {o.payment_status.toLowerCase()}
-              </Badge>
-            ),
+            header: 'Customer',
+            cell: (c) =>
+              [c.first_name, c.last_name].filter(Boolean).join(' ') || 'Unnamed',
+          },
+          { header: 'Phone', cell: (c) => c.phone_number || '—' },
+          { header: 'City', cell: (c) => c.city || '—' },
+          {
+            header: 'Joined',
+            className: 'text-right',
+            cell: (c) =>
+              c.created_at
+                ? new Date(c.created_at).toLocaleDateString('en-NG', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })
+                : '—',
           },
         ]}
       />
@@ -719,7 +770,7 @@ function WidgetView({
               rows={rows}
               tone={widget.tone}
               empty={widget.empty}
-              format={formatNumber}
+              format={widget.format === 'naira' ? formatNaira : formatNumber}
             />
           )}
         </Panel>

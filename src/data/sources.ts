@@ -15,6 +15,7 @@ import {
 } from '../api/notifications'
 import { getBrands, getProducts, type Brand, type Product } from '../api/products'
 import { getStaff, type StaffMember } from '../api/staff'
+import { getSuppliers, type Supplier } from '../api/purchases'
 import { getDailySalesReport, type DailySalesReport } from '../api/activity'
 import {
   getInvoices,
@@ -44,6 +45,7 @@ export interface SourceData {
   purchaseOrders: PurchaseOrderRecord[]
   invoices: InvoiceRecord[]
   unmatchedPayments: BankPayment[]
+  suppliers: Supplier[]
 }
 
 export type SourceKey = keyof SourceData
@@ -71,4 +73,5 @@ export const loaders: { [K in SourceKey]: () => Promise<SourceData[K]> } = {
   purchaseOrders: () => getOrders(),
   invoices: () => getInvoices(),
   unmatchedPayments: () => getUnmatchedPayments(),
+  suppliers: () => getSuppliers(),
 }
