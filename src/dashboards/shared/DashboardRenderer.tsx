@@ -926,7 +926,7 @@ export function WidgetGrid({
   role?: string
 }) {
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
+    <div className="bf-role-widget-grid grid gap-5 lg:grid-cols-3">
       {widgets.map((widget, i) => {
         const span =
           widget.type === 'kpis' || widget.type === 'scope'
@@ -966,7 +966,7 @@ export default function DashboardRenderer({
     profile.first_name || profile.full_name.split(' ')[0] || 'there'
 
   return (
-    <div className="space-y-6">
+    <div className="bf-role-dashboard space-y-6" data-dashboard={active.hero.eyebrow}>
       <HeroBanner
         eyebrow={active.hero.eyebrow}
         title={active.hero.title ?? `${greeting()}, ${firstName}`}
