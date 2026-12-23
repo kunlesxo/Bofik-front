@@ -11,9 +11,33 @@ import {
   storeRefreshedTokens,
 } from '../auth/tokens'
 
-const baseURL =
-  import.meta.env.VITE_API_BASE_URL ||
-  'https://wlzp0fgv-8000.uks1.devtunnels.ms/api/v1/'
+const LOCAL_API_URL = 'http://127.0.0.1:8000/api/v1/'
+
+// Dev Tunnels: the frontend is served at <tunnel>-5173.<region>.devtunnels.ms
+// and the backend at <tunnel>-8000.<region>.devtunnels.ms. Deriving the backend
+// from the page's own host means a new tunnel needs no code change.
+const FRONTEND_TUNNEL_HOST =
+  /^([a-z0-9-]+)-5173\.([a-z0-9]+)\.devtunnels\.ms$/i
+
+function resolveBaseURL(): string {
+  const explicit = import.meta.env.VITE_API_BASE_URL
+
+  if (explicit) {
+    return explicit
+  }
+
+  const match = window.location.hostname.match(FRONTEND_TUNNEL_HOST)
+
+  if (match) {
+    const [, tunnelName, region] = match
+
+    return `https://${tunnelName}-8000.${region}.devtunnels.ms/api/v1/`
+  }
+
+  return LOCAL_API_URL
+}
+
+const baseURL = resolveBaseURL()
 
 const api = axios.create({
   baseURL,
