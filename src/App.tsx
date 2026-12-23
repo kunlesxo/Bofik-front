@@ -2,6 +2,7 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 
 import Login from './pages/Login'
 import AcceptInvite from './pages/AcceptInvite'
+import StaffSignUp from './pages/StaffSignUp'
 import DirectorAccess from './pages/DirectorAccess'
 import Dashboard from './pages/Dashboard'
 import StaffManagement from './pages/StaffManagement'
@@ -57,6 +58,12 @@ export default function App() {
       <Route
         path="/staff/login"
         element={<Login portal="staff" />}
+      />
+
+      {/* Public: a staff member creates an account with a one-time code */}
+      <Route
+        path="/staff/sign-up"
+        element={<StaffSignUp />}
       />
 
       {/* Public: a new Director activates their account */}

@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useState } from 'react'
+import ImageUpload from '../components/ImageUpload'
 import {
   Activity,
   AlertCircle,
@@ -138,6 +139,7 @@ export default function StaffManagement() {
   const [departmentFilter, setDepartmentFilter] = useState('ALL')
   const [showCreate, setShowCreate] = useState(false)
   const [form, setForm] = useState(emptyForm)
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [detailLoading, setDetailLoading] = useState(false)
@@ -238,10 +240,13 @@ export default function StaffManagement() {
       date_joined: form.date_joined,
     }
 
+    if (photoFile) payload.photo = photoFile
+
     try {
       await createStaff(payload)
       setShowCreate(false)
       setForm(emptyForm)
+      setPhotoFile(null)
       setSuccess('Staff account created successfully.')
       await loadData()
     } catch (err) {
@@ -541,6 +546,16 @@ export default function StaffManagement() {
                     ))}
                   </select>
                 </label>
+              </div>
+
+              <div className="pt-1">
+                <ImageUpload
+                  label="Profile photo (optional)"
+                  shape="round"
+                  onChange={setPhotoFile}
+                  disabled={saving}
+                  helper="A clear face photo helps the team recognise them."
+                />
               </div>
 
               <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">

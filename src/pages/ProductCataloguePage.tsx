@@ -28,6 +28,7 @@ import {
   type ProductStatus,
   type ProductUnit,
 } from '../api/products'
+import ImageUpload from '../components/ImageUpload'
 
 const emptyBrandForm: BrandPayload = {
   code: '',
@@ -110,6 +111,8 @@ export default function ProductCataloguePage() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [brandForm, setBrandForm] = useState<BrandPayload>(emptyBrandForm)
   const [productForm, setProductForm] = useState(emptyProductForm)
+  const [brandLogo, setBrandLogo] = useState<File | null>(null)
+  const [productImage, setProductImage] = useState<File | null>(null)
 
   const selectedBrand =
     brands.find((brand) => brand.id === selectedBrandId) || null
@@ -220,12 +223,14 @@ export default function ProductCataloguePage() {
   function openNewBrand() {
     setEditingBrand(null)
     setBrandForm(emptyBrandForm)
+    setBrandLogo(null)
     setError('')
     setBrandModal(true)
   }
 
   function openEditBrand(brand: Brand) {
     setEditingBrand(brand)
+    setBrandLogo(null)
 
     setBrandForm({
       code: brand.code,
@@ -243,12 +248,14 @@ export default function ProductCataloguePage() {
 
     setEditingProduct(null)
     setProductForm(emptyProductForm)
+    setProductImage(null)
     setError('')
     setProductModal(true)
   }
 
   function openEditProduct(product: Product) {
     setEditingProduct(product)
+    setProductImage(null)
 
     setProductForm({
       sku: product.sku,
@@ -280,6 +287,8 @@ export default function ProductCataloguePage() {
       description: brandForm.description?.trim() || '',
       is_active: brandForm.is_active,
     }
+
+    if (brandLogo) payload.logo = brandLogo
 
     try {
       const savedBrand = editingBrand
@@ -345,6 +354,8 @@ export default function ProductCataloguePage() {
       base_unit: Number(productForm.base_unit),
       status: productForm.status,
     }
+
+    if (productImage) payload.image = productImage
 
     try {
       if (editingProduct) {
@@ -987,6 +998,13 @@ export default function ProductCataloguePage() {
                 />
               </label>
 
+              <ImageUpload
+                label="Brand logo"
+                currentUrl={editingBrand?.logo}
+                onChange={setBrandLogo}
+                helper="Square PNG, JPG or WebP, under 5 MB."
+              />
+
               {editingBrand && (
                 <label className="flex items-center gap-3 rounded-lg border border-slate-100 p-3 text-xs font-semibold text-slate-700">
                   <input
@@ -1235,6 +1253,13 @@ export default function ProductCataloguePage() {
                   placeholder="Enter product details..."
                 />
               </label>
+
+              <ImageUpload
+                label="Product image"
+                currentUrl={editingProduct?.image}
+                onChange={setProductImage}
+                helper="Shown on the product card. PNG, JPG or WebP, under 5 MB."
+              />
 
               <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
                 <button
