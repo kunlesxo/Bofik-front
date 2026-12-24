@@ -47,6 +47,7 @@ export interface DailySalesReport {
   date: string
   totals: { units: number; value: string }
   by_branch: BranchTotal[]
+  by_channel?: { channel: string; units: number; value: string }[]
   by_product: ProductTotal[]
   sales: DailySale[]
 }

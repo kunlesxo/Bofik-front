@@ -192,8 +192,8 @@ export async function cancelSalesOrder(reference: string, reason: string): Promi
   return response.data
 }
 
-export async function openCart(locationId: string, customerName: string): Promise<Cart> {
-  return (await api.post<Cart>(`${BASE}carts/`, { location_id: locationId, customer_name: customerName })).data
+export async function openCart(locationId: string, customerName: string, channel = 'WALK_IN'): Promise<Cart> {
+  return (await api.post<Cart>(`${BASE}carts/`, { location_id: locationId, customer_name: customerName, channel })).data
 }
 
 export async function getCart(id: string): Promise<Cart> {

@@ -12,6 +12,7 @@ export default function SalesTerminalPage() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [search, setSearch] = useState('')
+  const [channel, setChannel] = useState('WALK_IN')
   const [done, setDone] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -39,7 +40,7 @@ export default function SalesTerminalPage() {
     setBusy(true)
     setError(null)
     try {
-      const newCart = await openCart(locationId, customerName)
+      const newCart = await openCart(locationId, customerName, channel)
       setCart(newCart)
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Failed to open cart.')
@@ -120,6 +121,11 @@ export default function SalesTerminalPage() {
         </div>
         <form onSubmit={handleStartCart} className="space-y-4">
           <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Customer name" className="w-full h-11 px-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none" />
+          <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label="Sales channel" className="form-input">
+            <option value="WALK_IN">Walk-in</option>
+            <option value="ONLINE">Online</option>
+            <option value="CREDIT">Credit</option>
+          </select>
           {error && <p className="text-sm text-red-600">{error}</p>}
           <button type="submit" disabled={busy || !customerName} className="w-full h-11 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg disabled:opacity-50">{busy ? 'Opening...' : 'Start Cart'}</button>
         </form>

@@ -39,6 +39,14 @@ export default function BranchSales({ branchId }: { branchId: string }) {
         <p className="text-sm font-semibold text-slate-900">Sales, last 7 days</p>
         <p className="text-2xl font-semibold text-slate-900">{naira(today.totals.value)} <span className="text-sm font-normal text-slate-500">today, {today.totals.units} units</span></p>
         {failed && <p className="text-xs text-amber-700">Refresh failed. Showing the last figures.</p>}
+        <dl className="mt-2 flex flex-wrap gap-x-5 text-sm">
+          {[['WALK_IN', 'Walk-in'], ['ONLINE', 'Online'], ['CREDIT', 'Credit'], ['', 'Not recorded']].map(([key, label]) => (
+            <div key={label} className="flex gap-1.5">
+              <dt className="text-slate-500">{label}</dt>
+              <dd className="font-semibold text-slate-900">{naira(today.by_channel?.find((c) => c.channel === key)?.value ?? 0)}</dd>
+            </div>
+          ))}
+        </dl>
         <div className="mt-3 flex h-40 items-end gap-2">
           {days.map((d) => (
             <div key={d.date} title={`${d.date}: ${naira(d.totals.value)}`} className="flex h-full flex-1 flex-col justify-end text-center">
