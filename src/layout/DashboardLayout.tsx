@@ -159,11 +159,11 @@ export default function DashboardLayout() {
       )}
 
       <aside
-        className={`bf-sidebar fixed inset-y-0 left-0 z-50 flex w-[286px] flex-col bg-[#102b3b] text-white shadow-2xl shadow-slate-950/10 transition-transform duration-300 lg:translate-x-0 ${
+        className={`bf-sidebar fixed inset-y-0 left-0 z-50 flex w-[232px] flex-col bg-[#102b3b] text-white shadow-2xl shadow-slate-950/10 transition-transform duration-300 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-[82px] shrink-0 items-center justify-between border-b border-white/[0.08] px-6">
+        <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-white/[0.08] px-6">
           <div className="flex items-center gap-3">
             <div className="bf-live-dot flex h-10 w-10 items-center justify-center rounded-xl border border-teal-300/20 bg-teal-400/10 text-sm font-black tracking-tight text-teal-300">
               B
@@ -322,8 +322,8 @@ export default function DashboardLayout() {
         </div>
       </aside>
 
-      <div className="min-h-screen lg:pl-[286px]">
-        <header className="bf-topbar sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-5 backdrop-blur-xl sm:px-8">
+      <div className="min-h-screen lg:pl-[232px]">
+        <header className="bf-topbar sticky top-0 z-30 flex h-[60px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-5 backdrop-blur-xl sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -384,7 +384,7 @@ export default function DashboardLayout() {
           </div>
         </header>
 
-        <main className="bf-workspace-main mx-auto min-h-[calc(100vh-76px)] max-w-[1800px] px-5 py-7 sm:px-8 sm:py-9 xl:px-10">
+        <main className="bf-workspace-main mx-auto min-h-[calc(100vh-60px)] max-w-[1800px] px-5 py-7 sm:px-8 sm:py-9 xl:px-10">
           {/* keyed by path so every page change eases in */}
           <div key={location.pathname} className="bf-page">
             <Outlet context={profile} />

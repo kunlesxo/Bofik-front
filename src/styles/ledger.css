@@ -1,0 +1,19 @@
+/* Flat "ledger" layer: loaded last, so it overrides the older styling. */
+:root { font-family: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.bf-workspace-main .uppercase, .bf-sidebar .uppercase { text-transform: none; }
+.bf-workspace-main [class*="tracking-["], .bf-sidebar [class*="tracking-["] { letter-spacing: normal; }
+.bf-workspace-main .font-extrabold, .bf-workspace-main .font-black { font-weight: 600; }
+.bf-panel, .bf-stat-card, .bf-executive-surface, .bf-executive-kpis > * {
+  border: 1px solid #e2e8f0 !important; border-radius: 8px !important; box-shadow: none !important;
+}
+.bf-panel:hover, .bf-stat-card:hover, .bf-lift:hover { transform: none !important; box-shadow: none !important; }
+.bf-hero { background: #0f2a3a !important; border-radius: 8px !important; box-shadow: none !important; padding: 16px 20px !important; min-height: 0 !important; }
+.bf-hero .bf-drift, .bf-hero .bf-float { display: none; }
+.bf-rise, .bf-pop, .bf-float, .bf-drift { animation: none !important; }
+.bf-role-widget-grid { gap: 12px !important; }
+.bf-workspace-main { padding-top: 20px; padding-bottom: 24px; }
+.bf-data-table th, .bf-data-table td { padding-top: 8px; padding-bottom: 8px; }
+@media (max-width: 640px) {
+  .bf-workspace-main { padding-left: 12px; padding-right: 12px; }
+  .bf-hero { padding: 12px 14px !important; }
+}
