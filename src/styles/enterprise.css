@@ -1,20 +1,46 @@
-/* Bofik enterprise UI system — shared presentation layer.
-   Applied to existing role dashboards and operational pages; no workflow logic. */
+/* Bofik enterprise UI system: shared presentation layer.
+   Applied to role dashboards and operational pages; no workflow logic. */
+
+/* Design tokens: the single source for colour, type, radius and elevation.
+   Components use these names, or the Tailwind classes that match them. */
 :root {
   color-scheme: light;
+
+  /* Colour */
   --bf-ink: #142f42;
   --bf-ink-2: #1d4055;
   --bf-teal: #0e827b;
   --bf-teal-bright: #16a394;
   --bf-teal-soft: #e8f5f3;
   --bf-canvas: #f4f7fa;
+  --bf-surface: #ffffff;
   --bf-line: #e3eaf0;
+  --bf-line-soft: #edf2f6;
+  --bf-text: #243749;
+  --bf-text-strong: #132f42;
   --bf-muted: #718295;
-  --bf-shadow: 0 12px 34px rgb(17 43 61 / 5%);
-  --bf-shadow-hover: 0 18px 42px rgb(17 43 61 / 9%);
+
+  /* Type: IBM Plex is self-hosted in index.css. Tabular figures for every amount. */
+  --bf-font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bf-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bf-text-xs: 12px;
+  --bf-text-sm: 13px;
+  --bf-text-md: 14px;
+  --bf-text-lg: 16px;
+  --bf-text-xl: 20px;
+  --bf-text-display: 28px;
+
+  /* Radius: three steps that match Tailwind rounded-md, -lg and -xl. */
+  --bf-radius-sm: 6px;
+  --bf-radius-md: 8px;
+  --bf-radius-lg: 12px;
+
+  /* Elevation: hairline borders by default; one shadow for hover and overlays. */
+  --bf-shadow: 0 1px 2px rgb(17 43 61 / 4%);
+  --bf-shadow-hover: 0 8px 24px rgb(17 43 61 / 8%);
 }
 html { background: var(--bf-canvas); }
-body { color: #243749; background: var(--bf-canvas); }
+body { color: var(--bf-text); background: var(--bf-canvas); }
 button, input, select, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 ::placeholder { color: #9aa8b5; opacity: 1; }
@@ -36,56 +62,39 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .bf-workspace-main { width: 100%; }
 .bf-page { animation: bf-enter 280ms cubic-bezier(.2,.7,.2,1) both; }
 @keyframes bf-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.bf-nav-link { min-height: 42px; border: 1px solid transparent; border-radius: 10px; transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.bf-nav-link { min-height: 36px; border: 1px solid transparent; border-radius: var(--bf-radius-md); transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease; }
 .bf-nav-link[data-active="true"] { background: rgb(36 179 164 / 13%); border-color: rgb(75 190 177 / 16%); box-shadow: inset 3px 0 #40b9aa; }
 .bf-nav-link:not([data-active="true"]):hover { transform: translateX(2px); }
 
-/* Page headers and hierarchy */
-.bf-page-header { border-bottom: 1px solid #e1e9ef; padding-bottom: 22px; margin-bottom: 2px; }
-.bf-page-header h1 { color: #132f42; font-size: clamp(23px, 2vw, 30px); font-weight: 760; letter-spacing: -.045em; line-height: 1.15; }
+/* Page headers */
+.bf-page-header { margin-bottom: 2px; }
 .bf-page-header p { max-width: 760px; }
-.bf-page-header > div > p:first-child { color: #0d827a; font-size: 10px; font-weight: 800; letter-spacing: .17em; }
-main h1, main h2, main h3 { letter-spacing: -.025em; }
+main h1, main h2, main h3 { letter-spacing: -.01em; }
 main h2 { color: #18384c; }
 main section, main article { scroll-margin-top: 96px; }
 
-/* Dashboard surfaces */
-.bf-panel {
-  border-color: #e2e9ef;
-  border-radius: 17px;
-  background: #fff;
-  box-shadow: 0 3px 14px rgb(17 43 61 / 3%);
-  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-}
-.bf-panel:hover { border-color: #d5e2e9; box-shadow: var(--bf-shadow); }
-.bf-panel > div:first-child { border-bottom-color: #edf1f5; }
-.bf-stat-card {
-  min-height: 142px;
-  border-color: #e1e9ef;
-  border-radius: 17px;
-  box-shadow: 0 4px 18px rgb(17 43 61 / 4%);
-}
-.bf-stat-card:hover { border-color: #b9d9d5; box-shadow: var(--bf-shadow-hover); transform: translateY(-3px); }
-.bf-stat-card p.text-3xl { font-size: clamp(25px, 2.4vw, 34px); letter-spacing: -.045em; }
+/* Panels and stat cards: hairline borders, no shadow at rest. */
+.bf-panel { transition: border-color 160ms ease; }
+.bf-panel:hover { border-color: #d5e2e9; }
+.bf-stat-card { transition: border-color 160ms ease; }
+.bf-stat-card:hover { border-color: #cfdde5; }
 
 /* Data tables across all departments */
-.bf-data-table { border-radius: 12px; }
-.bf-data-table table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
-.bf-data-table thead tr { background: #f6f9fb; }
+.bf-data-table { border-radius: var(--bf-radius-md); }
+.bf-data-table table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.bf-data-table thead tr { background: #f8fafc; }
 .bf-data-table thead th {
-  padding: 12px 13px;
-  color: #687b8d;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .09em;
-  text-transform: uppercase;
+  padding: 9px 12px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
-  border-bottom: 1px solid #e5ebf0;
+  border-bottom: 1px solid var(--bf-line);
 }
-.bf-data-table tbody td { padding: 13px; border-bottom: 1px solid #edf1f5; color: #43576a; vertical-align: middle; }
+.bf-data-table tbody td { padding: 10px 12px; border-bottom: 1px solid var(--bf-line-soft); color: #334155; vertical-align: middle; }
 .bf-data-table tbody tr:last-child td { border-bottom: 0; }
 .bf-data-table tbody tr { transition: background 140ms ease; }
-.bf-data-table tbody tr:hover { background: #f5faf9; }
+.bf-data-table tbody tr:hover { background: #f8fafc; }
 
 /* Forms and buttons used by dedicated operational pages */
 main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
@@ -93,7 +102,7 @@ main select, main textarea,
 form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 form select, form textarea {
   border-color: #dce5eb;
-  border-radius: 10px;
+  border-radius: var(--bf-radius-md);
   transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
 }
 main input:focus, main select:focus, main textarea:focus,
@@ -109,9 +118,9 @@ main button:disabled, form button:disabled { cursor: not-allowed; opacity: .58; 
 
 /* Cards, filters, data visualizations, and status treatments */
 main [class*="rounded-"][class*="border"][class*="bg-white"] { transition: border-color 180ms ease, box-shadow 180ms ease; }
-main [class*="shadow-sm"] { box-shadow: 0 3px 12px rgb(20 47 66 / 4%); }
+main [class*="shadow-sm"] { box-shadow: var(--bf-shadow); }
 main [class*="rounded-full"][class*="text-xs"],
-main [class*="rounded-full"][class*="text-[10px]"] { font-weight: 700; letter-spacing: .015em; }
+main [class*="rounded-full"][class*="text-[10px]"] { font-weight: 600; letter-spacing: 0; }
 main svg { flex-shrink: 0; }
 main a { text-underline-offset: 3px; }
 
@@ -120,132 +129,74 @@ main [role="tablist"] { border-bottom-color: #e4ebf0; }
 main [role="tab"][aria-selected="true"] { color: #087e76; border-color: #0e9186; }
 main hr { border-color: #e7edf2; }
 
+/* Role dashboards: calm page intro with a department accent tab. */
+.bf-role-dashboard { --bf-dashboard-accent: #13877f; }
+.bf-hero { position: relative; background: var(--bf-surface); box-shadow: none; }
+.bf-hero::before {
+  position: absolute; top: 0; left: 20px; width: 36px; height: 3px;
+  content: ""; border-radius: 0 0 3px 3px;
+  background: var(--bf-dashboard-accent, var(--bf-teal));
+}
+.bf-role-dashboard .bf-role-widget-grid { align-items: stretch; gap: 14px; }
+.bf-role-dashboard .bf-role-widget-grid > div { min-width: 0; }
+.bf-role-dashboard .bf-panel { height: 100%; }
+.bf-role-dashboard .bf-panel table { min-width: 560px; }
+.bf-role-dashboard .bf-panel:has(.bf-data-table) { overflow: hidden; }
+
+/* Department accents: only the tab colour changes between departments. */
+.bf-role-dashboard[data-dashboard="EXECUTIVE OFFICE"] { --bf-dashboard-accent: #b58a43; }
+.bf-role-dashboard[data-dashboard="FINANCE CONTROL"],
+.bf-role-dashboard[data-dashboard="ACCOUNTS WORKBENCH"] { --bf-dashboard-accent: #278b83; }
+.bf-role-dashboard[data-dashboard="OPERATIONS COMMAND"],
+.bf-role-dashboard[data-dashboard="WAREHOUSE CONTROL"],
+.bf-role-dashboard[data-dashboard="SITE OPERATIONS"] { --bf-dashboard-accent: #397fa5; }
+.bf-role-dashboard[data-dashboard="INVENTORY CONTROL"],
+.bf-role-dashboard[data-dashboard="STOCK DESK"] { --bf-dashboard-accent: #638b55; }
+.bf-role-dashboard[data-dashboard="PROCUREMENT"] { --bf-dashboard-accent: #a77b48; }
+.bf-role-dashboard[data-dashboard="SALES COMMAND"],
+.bf-role-dashboard[data-dashboard="MY SALES DESK"] { --bf-dashboard-accent: #168f8c; }
+.bf-role-dashboard[data-dashboard="CUSTOMER CARE"],
+.bf-role-dashboard[data-dashboard="SUPPORT DESK"] { --bf-dashboard-accent: #8874b3; }
+.bf-role-dashboard[data-dashboard="BRANCH OPERATIONS"] { --bf-dashboard-accent: #b98a4a; }
+.bf-role-dashboard[data-dashboard="GENERAL MANAGEMENT"] { --bf-dashboard-accent: #1c7f7a; }
+
+/* Executive network dashboard: a reporting workspace. */
+.bf-executive-dashboard { color: var(--bf-text); }
+.bf-executive-header { padding: 0 0 16px; border-color: #dce6ec; }
+.bf-executive-header h1 { margin-top: 4px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; color: var(--bf-text-strong); }
+.bf-executive-header input, .bf-executive-header select {
+  min-height: 36px; padding: 6px 10px; border: 1px solid #dbe5eb; border-radius: var(--bf-radius-md);
+  background: #fff; color: #294357; font-size: 13px;
+}
+.bf-executive-kpis { gap: 1px; border-color: var(--bf-line); background: var(--bf-line); border-radius: var(--bf-radius-lg); box-shadow: none; }
+.bf-executive-kpis > div { min-height: 96px; padding: 16px 18px; }
+.bf-executive-kpis > div p:first-child { font-size: 12px; font-weight: 500; color: var(--bf-muted); }
+.bf-executive-kpis > div p:last-child { margin-top: 6px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--bf-text-strong); }
+.bf-executive-surface { min-width: 0; overflow: hidden; border-color: var(--bf-line); box-shadow: none; }
+.bf-executive-surface table thead { background: #f8fafc; }
+.bf-executive-surface table th { padding-top: 9px; padding-bottom: 9px; font-size: 12px; font-weight: 500; color: #64748b; }
+.bf-executive-surface table td { padding-top: 10px; padding-bottom: 10px; }
+.bf-executive-surface tbody tr { transition: background .15s ease; }
+.bf-executive-surface tbody tr:hover { background: #f8fafc; }
+
 /* Responsive operational workspace */
 @media (max-width: 1024px) {
   .bf-workspace-main { padding-left: 22px; padding-right: 22px; }
 }
 @media (max-width: 768px) {
-  .bf-workspace-main { padding: 20px 15px 28px !important; }
-  .bf-topbar { height: 66px; padding-left: 14px; padding-right: 14px; }
-  .bf-page-header { align-items: flex-start; gap: 14px; padding-bottom: 17px; }
-  .bf-page-header h1 { font-size: 23px; }
-  .bf-panel { padding: 16px; border-radius: 14px; }
-  .bf-stat-card { min-height: 126px; padding: 16px; }
+  .bf-workspace-main { padding: 16px 12px 24px !important; }
+  .bf-topbar { height: 60px; padding-left: 12px; padding-right: 12px; }
+  .bf-page-header { align-items: flex-start; gap: 14px; padding-bottom: 14px; }
   .bf-data-table { overflow-x: auto; }
   .bf-data-table table { min-width: 650px; }
   main [class*="grid-cols-"] { gap: 12px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
-
-
-/* Role dashboards: a stronger editorial hierarchy shared by every department. */
-.bf-role-dashboard { --bf-dashboard-accent: #13877f; }
-.bf-role-dashboard .bf-hero {
-  isolation: isolate;
-  min-height: 220px;
-  padding: clamp(24px, 3vw, 38px);
-  border: 1px solid rgb(255 255 255 / 8%);
-  border-radius: 22px;
-  background:
-    radial-gradient(circle at 88% 12%, rgb(36 179 164 / 23%), transparent 27%),
-    radial-gradient(circle at 72% 110%, rgb(31 111 129 / 25%), transparent 34%),
-    linear-gradient(118deg, #102b3b 0%, #173f52 58%, #0f6d6b 100%);
-  box-shadow: 0 18px 44px rgb(15 43 59 / 13%);
-}
-.bf-role-dashboard .bf-hero h1 { max-width: 760px; font-size: clamp(26px, 3vw, 36px); letter-spacing: -.045em; line-height: 1.12; }
-.bf-role-dashboard .bf-hero p { max-width: 650px; }
-.bf-role-dashboard .bf-role-widget-grid { align-items: stretch; gap: 18px; }
-.bf-role-dashboard .bf-role-widget-grid > div { min-width: 0; }
-.bf-role-dashboard .bf-panel { height: 100%; padding: clamp(16px, 1.8vw, 22px); }
-.bf-role-dashboard .bf-panel > div:first-child h2 { font-size: 14px; font-weight: 750; }
-.bf-role-dashboard .bf-panel > div:first-child p { color: #8292a1; }
-.bf-role-dashboard .bf-stat-card { min-height: 148px; padding: 20px; }
-.bf-role-dashboard .bf-stat-card::after {
-  position: absolute; right: 0; bottom: 0; left: 0; height: 3px;
-  content: ""; background: linear-gradient(90deg, rgb(19 135 127 / 0%), rgb(19 135 127 / 38%), rgb(19 135 127 / 0%));
-  opacity: .7;
-}
-.bf-role-dashboard .bf-panel table { min-width: 560px; }
-.bf-role-dashboard .bf-panel:has(.bf-data-table) { overflow: hidden; }
-.bf-role-dashboard .bf-panel:has(.bf-data-table) > div:first-child { margin-bottom: 14px; }
-
-/* Executive network dashboard: dedicated reporting workspace. */
-.bf-executive-dashboard { color: #20394b; }
-.bf-executive-header { padding: 0 0 20px; border-color: #dce6ec; }
-.bf-executive-header h1 { margin-top: 7px; font-size: clamp(26px, 3vw, 34px); font-weight: 800; letter-spacing: -.05em; color: #142f42; }
-.bf-executive-header input, .bf-executive-header select {
-  min-height: 40px; padding: 8px 12px; border: 1px solid #dbe5eb; border-radius: 10px;
-  background: white; color: #294357; box-shadow: 0 2px 6px rgb(20 47 66 / 3%);
-}
-.bf-executive-kpis { gap: 1px; border-color: #e0e8ee; background: #e0e8ee; box-shadow: 0 8px 24px rgb(20 47 66 / 5%); }
-.bf-executive-kpis > div { min-height: 112px; padding: 20px 22px; }
-.bf-executive-kpis > div p:first-child { font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: #8493a1; }
-.bf-executive-kpis > div p:last-child { margin-top: 8px; font-size: clamp(24px, 2.5vw, 32px); font-weight: 800; letter-spacing: -.045em; color: #15364a; }
-.bf-executive-surface { min-width: 0; overflow: hidden; border-color: #e0e8ee; box-shadow: 0 5px 20px rgb(20 47 66 / 4%); }
-.bf-executive-surface table thead { background: #f6f9fb; }
-.bf-executive-surface table th { padding-top: 13px; padding-bottom: 13px; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #77899a; }
-.bf-executive-surface table td { padding-top: 13px; padding-bottom: 13px; }
-.bf-executive-surface tbody tr { transition: background .15s ease; }
-.bf-executive-surface tbody tr:hover { background: #f5faf9; }
-@media (max-width: 768px) {
-  .bf-role-dashboard .bf-hero { min-height: 0; padding: 23px 20px; border-radius: 17px; }
-  .bf-role-dashboard .bf-role-widget-grid { gap: 13px; }
-  .bf-role-dashboard .bf-stat-card { min-height: 126px; }
+  .bf-role-dashboard .bf-role-widget-grid { gap: 12px; }
   .bf-executive-header { align-items: flex-start; }
   .bf-executive-header > div:last-child { width: 100%; align-items: stretch; }
   .bf-executive-header label { flex: 1 1 140px; justify-content: space-between; }
   .bf-executive-header input, .bf-executive-header select { min-width: 0; max-width: 100%; }
-  .bf-executive-surface { border-radius: 14px; }
+  .bf-executive-surface { border-radius: var(--bf-radius-lg); }
 }
-
-
-/* Department identity: shared components, distinct operational character. */
-.bf-role-dashboard[data-dashboard="EXECUTIVE OFFICE"] { --bf-dashboard-accent: #b58a43; }
-.bf-role-dashboard[data-dashboard="EXECUTIVE OFFICE"] .bf-hero {
-  background: radial-gradient(circle at 88% 12%, rgb(203 166 98 / 25%), transparent 28%), linear-gradient(118deg, #172d3d 0%, #25465a 58%, #6d5a39 100%);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
-.bf-role-dashboard[data-dashboard="FINANCE CONTROL"],
-.bf-role-dashboard[data-dashboard="ACCOUNTS WORKBENCH"] { --bf-dashboard-accent: #278b83; }
-.bf-role-dashboard[data-dashboard="FINANCE CONTROL"] .bf-hero,
-.bf-role-dashboard[data-dashboard="ACCOUNTS WORKBENCH"] .bf-hero {
-  background: radial-gradient(circle at 88% 10%, rgb(44 180 158 / 23%), transparent 27%), linear-gradient(118deg, #102f3d 0%, #14535a 62%, #167c76 100%);
-}
-.bf-role-dashboard[data-dashboard="OPERATIONS COMMAND"],
-.bf-role-dashboard[data-dashboard="WAREHOUSE CONTROL"],
-.bf-role-dashboard[data-dashboard="SITE OPERATIONS"] { --bf-dashboard-accent: #397fa5; }
-.bf-role-dashboard[data-dashboard="OPERATIONS COMMAND"] .bf-hero,
-.bf-role-dashboard[data-dashboard="WAREHOUSE CONTROL"] .bf-hero,
-.bf-role-dashboard[data-dashboard="SITE OPERATIONS"] .bf-hero {
-  background: radial-gradient(circle at 88% 10%, rgb(93 173 215 / 25%), transparent 28%), linear-gradient(118deg, #102d42 0%, #174b68 60%, #286e91 100%);
-}
-.bf-role-dashboard[data-dashboard="INVENTORY CONTROL"],
-.bf-role-dashboard[data-dashboard="STOCK DESK"] { --bf-dashboard-accent: #638b55; }
-.bf-role-dashboard[data-dashboard="INVENTORY CONTROL"] .bf-hero,
-.bf-role-dashboard[data-dashboard="STOCK DESK"] .bf-hero {
-  background: radial-gradient(circle at 88% 10%, rgb(146 190 107 / 23%), transparent 28%), linear-gradient(118deg, #1c3440 0%, #315947 61%, #55794b 100%);
-}
-.bf-role-dashboard[data-dashboard="PROCUREMENT"] { --bf-dashboard-accent: #a77b48; }
-.bf-role-dashboard[data-dashboard="PROCUREMENT"] .bf-hero {
-  background: radial-gradient(circle at 88% 10%, rgb(210 166 103 / 24%), transparent 28%), linear-gradient(118deg, #263747 0%, #5c4c3b 62%, #8a6941 100%);
-}
-.bf-role-dashboard[data-dashboard="SALES COMMAND"],
-.bf-role-dashboard[data-dashboard="MY SALES DESK"] { --bf-dashboard-accent: #168f8c; }
-.bf-role-dashboard[data-dashboard="SALES COMMAND"] .bf-hero,
-.bf-role-dashboard[data-dashboard="MY SALES DESK"] .bf-hero {
-  background: radial-gradient(circle at 88% 10%, rgb(38 196 175 / 25%), transparent 28%), linear-gradient(118deg, #102d3d 0%, #155364 58%, #0e827b 100%);
-}
-.bf-role-dashboard[data-dashboard="CUSTOMER CARE"],
-.bf-role-dashboard[data-dashboard="SUPPORT DESK"] { --bf-dashboard-accent: #8874b3; }
-.bf-role-dashboard[data-dashboard="CUSTOMER CARE"] .bf-hero,
-.bf-role-dashboard[data-dashboard="SUPPORT DESK"] .bf-hero {
-  background: radial-gradient(circle at 88% 10%, rgb(171 151 220 / 24%), transparent 28%), linear-gradient(118deg, #1e3045 0%, #3c4669 60%, #625b8b 100%);
-}
-.bf-role-dashboard[data-dashboard="BRANCH OPERATIONS"] .bf-hero {
-  background: radial-gradient(circle at 88% 10%, rgb(225 178 102 / 24%), transparent 28%), linear-gradient(118deg, #1c3441 0%, #365465 60%, #846b43 100%);
-}
-.bf-role-dashboard[data-dashboard="GENERAL MANAGEMENT"] .bf-hero {
-  background: radial-gradient(circle at 88% 10%, rgb(57 190 173 / 24%), transparent 28%), linear-gradient(118deg, #102b3b 0%, #17495a 58%, #147b75 100%);
-}
-.bf-role-dashboard .bf-stat-card::after { background: linear-gradient(90deg, transparent, var(--bf-dashboard-accent), transparent); }

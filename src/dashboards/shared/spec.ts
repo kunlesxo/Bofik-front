@@ -29,6 +29,7 @@ export type TableKind =
   | 'stockByProduct'
   | 'openSales'
   | 'recentSales'
+  | 'unitCodes'
   | 'purchaseOrders'
   | 'unmatchedPayments'
   | 'supplierPerformance'

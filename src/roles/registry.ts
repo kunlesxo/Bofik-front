@@ -38,6 +38,8 @@ export interface NavItem {
 export interface NavGroup {
   title: string
   items: NavItem[]
+  // Collapsed by default; opens on its own while one of its screens is showing.
+  collapsible?: boolean
 }
 
 const item = (
@@ -86,22 +88,26 @@ export const ITEMS: Record<string, NavItem> = {
   notifications: item('notifications', 'Notifications', Bell, '/dashboard/notifications'),
 }
 
-const group = (title: string, keys: string[]): NavGroup => ({
+const group = (title: string, keys: string[], collapsible = false): NavGroup => ({
   title,
   items: keys.map((key) => ITEMS[key]),
+  ...(collapsible ? { collapsible: true } : {}),
 })
 
 export const ROLE_NAV: Record<string, NavGroup[]> = {
   'Owner / Director': [
-    group('EXECUTIVE', ['dashboard', 'overview', 'performance']),
-    group('BUSINESS OPERATIONS', [
-      'sales', 'orders', 'products', 'brands', 'inventory', 'warehouses',
-      'branches', 'operations', 'merchants', 'procurement', 'deliveries',
-    ]),
-    group('FINANCIAL CONTROL', ['payments', 'transactions', 'accounting', 'reports']),
-    group('PEOPLE & GOVERNANCE', [
-      'staff', 'directors', 'handovers', 'notifications',
-    ]),
+    group('OVERVIEW', ['dashboard', 'overview', 'performance']),
+    group('SALES & STOCK', ['unitCodes', 'sales', 'inventory', 'brands', 'branches']),
+    group('FINANCE', ['payments', 'transactions', 'reports']),
+    group('PEOPLE', ['staff', 'handovers', 'notifications']),
+    group(
+      'MORE',
+      [
+        'warehouses', 'operations', 'products', 'merchants', 'procurement',
+        'deliveries', 'accounting', 'directors',
+      ],
+      true,
+    ),
   ],
   'General Manager': [
     group('COMPANY', ['dashboard', 'overview', 'performance']),

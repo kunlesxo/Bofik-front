@@ -52,29 +52,25 @@ const GM_LINKS: LinkSpec[] = [
 export const OVERVIEWS: Record<string, ModulePageSpec> = {
   // ------------------------------------------------------------
   'Owner / Director': {
-    eyebrow: 'EXECUTIVE OVERVIEW',
-    title: 'The whole company at a glance',
-    subtitle:
-      'Inventory, products and branches across every location, with orders, payments and transactions beside them.',
+    eyebrow: 'Executive',
+    title: 'Overview',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
-          { label: 'Units across the company', icon: Boxes, tone: 'teal', metric: 'unitsOnHand', hint: 'Every warehouse and branch' },
-          { label: 'Products', icon: Package, tone: 'amber', metric: 'products' },
+          { label: 'Units on hand', icon: Boxes, tone: 'teal', metric: 'unitsOnHand' },
+          { label: 'Sales today', icon: Wallet, tone: 'emerald', metric: 'salesValueToday', format: 'naira' },
+          { label: 'Orders today', icon: ShoppingCart, tone: 'amber', metric: 'salesOrdersToday' },
           { label: 'Branches', icon: Building2, tone: 'blue', metric: 'branches' },
-          { label: 'Stock lines', icon: Layers, tone: 'violet', metric: 'stockLines', hint: 'Products with stock' },
+          { label: 'Products', icon: Package, tone: 'violet', metric: 'products' },
         ],
       },
-      { type: 'bars', title: 'Inventory overview', subtitle: 'Units on hand in every warehouse and branch', bars: 'stockByLocation', tone: 'teal', span: 2, empty: 'No stock has been recorded yet.' },
-      { type: 'ring', title: 'Product overview', subtitle: 'Share of the catalogue in use', ring: 'productsActive', tone: 'amber' },
-      { type: 'table', title: 'Every product, across every location', subtitle: 'Total units and where they are held', table: 'stockByProduct', limit: 10, span: 3, link: { label: 'Full inventory', path: '/dashboard/inventory' } },
-      { type: 'table', title: 'Branch overview', subtitle: 'Each branch and who runs it', table: 'locations', locationType: 'BRANCH', limit: 8, span: 2, link: { label: 'Manage branches', path: '/dashboard/branches' } },
+      { type: 'table', title: 'Unit codes', table: 'unitCodes', limit: 12, span: 3, link: { label: 'All unit codes', path: '/dashboard/unit-codes' } },
+      { type: 'bars', title: 'Units on hand by location', bars: 'stockByLocation', tone: 'teal', span: 2, empty: 'No stock has been recorded yet.' },
+      { type: 'bars', title: 'Sales today by branch', bars: 'salesByBranch', tone: 'emerald', format: 'naira' },
+      { type: 'table', title: 'Recent orders', table: 'recentSales', limit: 6, span: 2, link: { label: 'Sales & orders', path: '/dashboard/sales' } },
+      { type: 'table', title: 'Branches', table: 'locations', locationType: 'BRANCH', limit: 6, link: { label: 'Manage branches', path: '/dashboard/branches' } },
       { type: 'bars', title: 'Products by brand', bars: 'productsByBrand', tone: 'violet' },
-      { type: 'table', title: 'Orders', subtitle: 'Walk-in and online, all branches', table: 'recentSales', limit: 6, span: 2 },
-      { type: 'awaiting', title: 'Payments', subtitle: 'Verified against the bank', module: 'Payments', shape: 'ring' },
-      { type: 'awaiting', title: 'Transactions', subtitle: 'Money in and out', module: 'Accounting', shape: 'line' },
     ],
   },
 

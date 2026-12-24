@@ -187,6 +187,15 @@ export async function releaseSalesOrder(reference: string): Promise<SalesOrder> 
   return response.data
 }
 
+// Sales officer confirms a successful transaction with the confirmation code.
+// Dev mode until the bank provider is live; the code is checked by the server only.
+export async function confirmSalesPayment(reference: string, confirmationCode: string): Promise<SalesOrder> {
+  const response = await api.post<SalesOrder>(`${BASE}sales-orders/${reference}/confirm-payment/`, {
+    confirmation_code: confirmationCode,
+  })
+  return response.data
+}
+
 export async function cancelSalesOrder(reference: string, reason: string): Promise<SalesOrder> {
   const response = await api.post<SalesOrder>(`${BASE}sales-orders/${reference}/cancel/`, { reason })
   return response.data

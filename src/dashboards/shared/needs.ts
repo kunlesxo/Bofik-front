@@ -14,6 +14,7 @@ export const TABLE_SOURCES: Record<TableKind, SourceKey[]> = {
   stockByProduct: ['balances'],
   openSales: ['salesOrders', 'locations'],
   recentSales: ['salesOrders', 'locations'],
+  unitCodes: ['unitCodes'],
   purchaseOrders: ['purchaseOrders'],
   unmatchedPayments: ['unmatchedPayments'],
   supplierPerformance: ['purchaseOrders'],

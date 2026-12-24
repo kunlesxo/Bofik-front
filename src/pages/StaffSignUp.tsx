@@ -150,9 +150,6 @@ export default function StaffSignUp() {
 
         <div className="relative z-10 mx-auto flex h-full max-w-md flex-col justify-end px-6 pb-14">
           <h1 className="text-2xl font-bold tracking-[0.2em] text-white">BOFIK</h1>
-          <p className="mt-1 text-[10px] font-semibold tracking-[0.4em] text-teal-200">
-            ELEVATE
-          </p>
           <p className="mt-6 text-sm font-medium text-teal-50">Staff sign up</p>
         </div>
       </div>

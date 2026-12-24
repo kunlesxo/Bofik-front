@@ -18,6 +18,10 @@ import { formatNumber, timeAgo } from './format'
 import { stagger } from './stagger'
 import { TONES, type Tone } from './tones'
 
+// Shared dashboard primitives. Visual rules (see styles/enterprise.css tokens):
+// hairline borders instead of shadows, sentence-case labels, one radius per
+// level (lg for panels, md for rows, sm for chips), tabular figures for amounts.
+
 // ------------------------------------------------------------
 // Panel
 // ------------------------------------------------------------
@@ -42,10 +46,10 @@ export function Panel({
   return (
     <section
       style={stagger(index)}
-      className={`bf-panel bf-rise rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgb(15_23_42/4%)] transition-shadow duration-200 hover:shadow-[0_4px_16px_rgb(15_23_42/6%)] ${className}`}
+      className={`bf-panel bf-rise rounded-xl border border-slate-200 bg-white p-4 sm:p-5 ${className}`}
     >
       {(title || action) && (
-        <div className="mb-4 flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
             {title && (
               <h2 className="text-[14px] font-semibold tracking-tight text-[var(--surface-ink)]">
@@ -53,7 +57,7 @@ export function Panel({
               </h2>
             )}
             {subtitle && (
-              <p className="mt-0.5 text-[11px] leading-5 text-slate-400">
+              <p className="mt-0.5 text-[12px] leading-5 text-slate-500">
                 {subtitle}
               </p>
             )}
@@ -80,7 +84,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ring-black/5 ${TONES[tone].chip}`}
+      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium ${TONES[tone].chip}`}
     >
       {children}
     </span>
@@ -133,41 +137,31 @@ export function StatCard({
   return (
     <div
       style={stagger(index)}
-      className="bf-stat-card bf-rise bf-lift relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm"
+      className="bf-stat-card bf-rise flex min-h-[104px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
     >
-      <div
-        className={`bf-drift pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full blur-2xl ${style.glow}`}
-      />
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[13px] font-medium text-slate-500">{label}</p>
 
-      <div className="relative flex items-start justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-          {label}
-        </p>
-
-        <div
-          className={`flex h-9 w-9 items-center justify-center rounded-xl ${style.chip}`}
+        <span
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${style.chip}`}
         >
-          <Icon size={17} strokeWidth={1.9} />
-        </div>
+          <Icon size={16} strokeWidth={1.9} />
+        </span>
       </div>
 
-      <div className="relative mt-4">
+      <div className="mt-3">
         {loading ? (
-          <Skeleton className="h-8 w-20" />
+          <Skeleton className="h-7 w-24" />
         ) : value === null ? (
-          <p className="text-3xl font-extrabold tracking-tight text-slate-300">
-            —
-          </p>
+          <p className="text-2xl font-semibold text-slate-300">—</p>
         ) : (
-          <p className="text-3xl font-extrabold tracking-tight text-[var(--surface-ink)]">
+          <p className="text-2xl font-semibold tabular-nums tracking-tight text-[var(--surface-ink)]">
             <AnimatedNumber value={value} format={format} />
           </p>
         )}
 
-        <p className="mt-1.5 text-[11px] text-slate-400">
-          {awaiting && value === null
-            ? `Awaiting ${awaiting} module`
-            : hint}
+        <p className="mt-1 text-[12px] leading-5 text-slate-500">
+          {awaiting && value === null ? `Awaiting ${awaiting} module` : hint}
         </p>
       </div>
     </div>
@@ -234,11 +228,11 @@ export function Ring({
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-extrabold text-[var(--surface-ink)]">
+          <span className="text-lg font-semibold tabular-nums text-[var(--surface-ink)]">
             {label}
           </span>
           {sublabel && (
-            <span className="text-[10px] text-slate-400">{sublabel}</span>
+            <span className="text-[11px] text-slate-500">{sublabel}</span>
           )}
         </div>
       </div>
@@ -274,19 +268,19 @@ export function BarRows({
   const max = Math.max(...rows.map((row) => row.value), 1)
 
   return (
-    <ul className="space-y-4">
+    <ul className="space-y-3">
       {rows.map((row, index) => (
         <li key={row.label} style={stagger(index)} className="bf-fade">
-          <div className="mb-1.5 flex items-baseline justify-between gap-3">
-            <span className="truncate text-[12px] font-semibold text-slate-700">
+          <div className="mb-1 flex items-baseline justify-between gap-3">
+            <span className="truncate text-[13px] text-slate-700">
               {row.label}
             </span>
-            <span className="shrink-0 text-[12px] font-bold text-[var(--surface-ink)]">
+            <span className="shrink-0 text-[13px] font-semibold tabular-nums text-[var(--surface-ink)]">
               {format(row.value)}
             </span>
           </div>
 
-          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
             <div
               style={{
                 ...stagger(index),
@@ -297,7 +291,7 @@ export function BarRows({
           </div>
 
           {row.hint && (
-            <p className="mt-1 text-[10px] text-slate-400">{row.hint}</p>
+            <p className="mt-1 text-[12px] text-slate-500">{row.hint}</p>
           )}
         </li>
       ))}
@@ -311,9 +305,9 @@ export function BarRows({
 
 export function EmptyNote({ text }: { text: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center">
-      <Inbox size={22} className="text-slate-300" />
-      <p className="mt-2 max-w-xs text-[12px] leading-5 text-slate-400">
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 px-4 py-6 text-center">
+      <Inbox size={20} className="text-slate-300" />
+      <p className="mt-2 max-w-xs text-[13px] leading-5 text-slate-500">
         {text}
       </p>
     </div>
@@ -342,7 +336,7 @@ export function Awaiting({
       <div className="relative">
         <div className="pointer-events-none select-none opacity-70">
           {shape === 'columns' && (
-            <div className="flex h-32 items-end gap-2.5">
+            <div className="flex h-28 items-end gap-2">
               {COLUMN_HEIGHTS.map((height, i) => (
                 <div
                   key={i}
@@ -354,7 +348,7 @@ export function Awaiting({
           )}
 
           {shape === 'line' && (
-            <svg viewBox="0 0 300 100" className="h-32 w-full">
+            <svg viewBox="0 0 300 100" className="h-28 w-full">
               <path
                 className="bf-flow"
                 d="M0 78 C 30 70, 50 40, 80 48 S 130 80, 160 56 S 220 14, 300 30"
@@ -371,7 +365,7 @@ export function Awaiting({
               {[92, 74, 84, 58].map((width, i) => (
                 <Skeleton
                   key={i}
-                  className="h-4"
+                  className="h-3.5"
                   style={{ width: `${width}%` }}
                 />
               ))}
@@ -379,14 +373,14 @@ export function Awaiting({
           )}
 
           {shape === 'ring' && (
-            <div className="flex h-32 items-center justify-center">
-              <div className="bf-skeleton h-24 w-24 rounded-full" />
+            <div className="flex h-28 items-center justify-center">
+              <div className="bf-skeleton h-20 w-20 rounded-full" />
             </div>
           )}
         </div>
 
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold text-slate-500 shadow-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-medium text-slate-500">
             <CircleDashed size={13} className="text-teal-600" />
             Goes live with the {module} module
           </span>
@@ -397,7 +391,7 @@ export function Awaiting({
 }
 
 // ------------------------------------------------------------
-// Hero banner
+// Hero banner: a compact page intro, not a dark slab
 // ------------------------------------------------------------
 
 export function HeroBanner({
@@ -416,68 +410,54 @@ export function HeroBanner({
   chips?: string[]
 }) {
   return (
-    <section className="bf-hero bf-pop relative overflow-hidden rounded-3xl p-7 text-white shadow-xl shadow-slate-900/10 sm:p-9">
-      <div className="bf-drift pointer-events-none absolute -right-10 -top-14 h-56 w-56 rounded-full bg-teal-300/10 blur-3xl" />
-      <div className="bf-float pointer-events-none absolute bottom-6 right-8 hidden text-white/10 sm:block">
-        <Icon size={120} strokeWidth={1} />
+    <section className="bf-hero bf-rise flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div className="flex min-w-0 gap-3.5">
+        <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 sm:flex">
+          <Icon size={18} strokeWidth={1.8} />
+        </span>
+
+        <div className="min-w-0">
+          <p className="text-[12px] font-medium text-teal-700">{eyebrow}</p>
+          <h1 className="mt-0.5 text-[20px] font-semibold tracking-tight text-slate-900">
+            {title}
+          </h1>
+          <p className="mt-1 max-w-xl text-[13px] leading-6 text-slate-500">
+            {subtitle}
+          </p>
+
+          {chips && chips.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {chips.map((chip) => (
+                <span
+                  key={chip}
+                  className="rounded-md bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-600"
+                >
+                  {chip}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="relative max-w-2xl">
-        <p className="bf-slide-in text-[10px] font-bold tracking-[0.28em] text-teal-300">
-          {eyebrow}
-        </p>
-
-        <h1
-          style={stagger(1)}
-          className="bf-rise mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl"
-        >
-          {title}
-        </h1>
-
-        <p
-          style={stagger(2)}
-          className="bf-rise mt-3 max-w-xl text-[13px] leading-6 text-slate-300"
-        >
-          {subtitle}
-        </p>
-
-        {chips && chips.length > 0 && (
-          <div
-            style={stagger(3)}
-            className="bf-rise mt-4 flex flex-wrap gap-2"
-          >
-            {chips.map((chip) => (
-              <span
-                key={chip}
-                className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold text-slate-100 backdrop-blur"
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {actions && actions.length > 0 && (
-          <div
-            style={stagger(4)}
-            className="bf-rise mt-6 flex flex-wrap gap-3"
-          >
-            {actions.map((action) => (
-              <Link
-                key={action.path}
-                to={action.path}
-                className="bf-press group inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[12px] font-bold text-[var(--surface-ink)] transition hover:bg-teal-50"
-              >
-                {action.label}
-                <ArrowRight
-                  size={14}
-                  className="transition group-hover:translate-x-1"
-                />
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
+      {actions && actions.length > 0 && (
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {actions.map((action, index) => (
+            <Link
+              key={action.path}
+              to={action.path}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
+                index === 0
+                  ? 'bg-teal-600 text-white hover:bg-teal-700'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:border-teal-300 hover:text-teal-800'
+              }`}
+            >
+              {action.label}
+              <ArrowRight size={14} />
+            </Link>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
@@ -498,18 +478,16 @@ export function PageHeader({
   action?: ReactNode
 }) {
   return (
-    <div className="bf-page-header bf-rise flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
-      <div>
+    <div className="bf-page-header flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
+      <div className="min-w-0">
         {eyebrow && (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--surface-accent-strong)]">
-            {eyebrow}
-          </p>
+          <p className="text-[12px] font-medium text-[var(--surface-accent-strong)]">{eyebrow}</p>
         )}
-        <h1 className="mt-1 text-[22px] font-semibold tracking-tight text-[var(--surface-ink)]">
+        <h1 className="mt-0.5 text-[20px] font-semibold tracking-tight text-[var(--surface-ink)]">
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-1.5 max-w-2xl text-[13px] leading-6 text-slate-500">
+          <p className="mt-1 max-w-2xl text-[13px] leading-6 text-slate-500">
             {subtitle}
           </p>
         )}
@@ -533,27 +511,27 @@ export interface PipelineStep {
 
 export function Pipeline({ steps }: { steps: PipelineStep[] }) {
   return (
-    <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((step, index) => (
         <li
           key={step.label}
           style={stagger(index)}
-          className="bf-rise relative rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+          className="bf-rise relative rounded-xl border border-slate-200 bg-white p-4"
         >
           <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--surface-sidebar)] text-[10px] font-bold text-white">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--surface-sidebar)] text-[11px] font-semibold text-white">
               {index + 1}
             </span>
-            <p className="text-[12px] font-bold text-[var(--surface-ink)]">
+            <p className="text-[13px] font-semibold text-[var(--surface-ink)]">
               {step.label}
             </p>
           </div>
 
-          <p className="mt-2 text-[11px] leading-5 text-slate-400">
+          <p className="mt-1.5 text-[12px] leading-5 text-slate-500">
             {step.detail}
           </p>
 
-          <p className="mt-3 text-2xl font-extrabold text-[var(--surface-ink)]">
+          <p className="mt-3 text-xl font-semibold tabular-nums text-[var(--surface-ink)]">
             {step.value === null ? (
               <span className="text-slate-300">—</span>
             ) : (
@@ -562,7 +540,7 @@ export function Pipeline({ steps }: { steps: PipelineStep[] }) {
           </p>
 
           {step.value === null && step.awaiting && (
-            <p className="mt-0.5 text-[10px] text-slate-400">
+            <p className="mt-0.5 text-[12px] text-slate-500">
               Awaiting {step.awaiting} module
             </p>
           )}
@@ -570,7 +548,7 @@ export function Pipeline({ steps }: { steps: PipelineStep[] }) {
           {index < steps.length - 1 && (
             <ArrowRight
               size={16}
-              className="absolute -right-3 top-1/2 hidden -translate-y-1/2 text-slate-300 lg:block"
+              className="absolute -right-2.5 top-1/2 hidden -translate-y-1/2 text-slate-300 lg:block"
             />
           )}
         </li>
@@ -599,7 +577,7 @@ export function Checklist({ items }: { items: string[] }) {
 
   return (
     <div>
-      <ul className="space-y-2">
+      <ul className="space-y-1.5">
         {items.map((item, index) => {
           const checked = done.has(index)
 
@@ -608,12 +586,12 @@ export function Checklist({ items }: { items: string[] }) {
               <button
                 type="button"
                 onClick={() => toggle(index)}
-                className="bf-press flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-left transition hover:border-teal-300 hover:bg-teal-50/40"
+                className="flex w-full items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left transition-colors hover:border-teal-300 hover:bg-teal-50/40"
               >
                 <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all duration-300 ${
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
                     checked
-                      ? 'scale-110 border-teal-500 bg-teal-500 text-white'
+                      ? 'border-teal-600 bg-teal-600 text-white'
                       : 'border-slate-300 bg-white text-transparent'
                   }`}
                 >
@@ -621,10 +599,8 @@ export function Checklist({ items }: { items: string[] }) {
                 </span>
 
                 <span
-                  className={`text-[12px] font-medium transition-all duration-300 ${
-                    checked
-                      ? 'text-slate-400 line-through'
-                      : 'text-slate-700'
+                  className={`text-[13px] transition-colors ${
+                    checked ? 'text-slate-400 line-through' : 'text-slate-700'
                   }`}
                 >
                   {item}
@@ -635,7 +611,7 @@ export function Checklist({ items }: { items: string[] }) {
         })}
       </ul>
 
-      <p className="mt-3 text-[11px] text-slate-400">
+      <p className="mt-2.5 text-[12px] text-slate-500">
         {done.size} of {items.length} done
       </p>
     </div>
@@ -652,7 +628,7 @@ export function LinkGrid({
   items: { label: string; path: string; icon: LucideIcon; hint: string }[]
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item, index) => {
         const Icon = item.icon
 
@@ -661,24 +637,24 @@ export function LinkGrid({
             key={item.path + item.label}
             to={item.path}
             style={stagger(index)}
-            className="bf-rise bf-lift group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5"
+            className="bf-rise group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition-colors hover:border-teal-300"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 transition group-hover:bg-teal-600 group-hover:text-white">
-              <Icon size={18} strokeWidth={1.8} />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 transition-colors group-hover:bg-teal-600 group-hover:text-white">
+              <Icon size={17} strokeWidth={1.8} />
             </span>
 
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12px] font-bold text-[var(--surface-ink)]">
+              <span className="block truncate text-[13px] font-semibold text-[var(--surface-ink)]">
                 {item.label}
               </span>
-              <span className="block truncate text-[10px] text-slate-400">
+              <span className="block truncate text-[12px] text-slate-500">
                 {item.hint}
               </span>
             </span>
 
             <ArrowRight
               size={14}
-              className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-teal-600"
+              className="shrink-0 text-slate-300 transition-colors group-hover:text-teal-600"
             />
           </Link>
         )
@@ -713,14 +689,14 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="bf-data-table -mx-1 overflow-x-auto">
-      <table className="w-full text-left text-[12px]">
+    <div className="bf-data-table overflow-x-auto">
+      <table className="w-full text-left text-[13px]">
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50/80 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+          <tr className="border-b border-slate-200 text-[12px] font-medium text-slate-500">
             {columns.map((column) => (
               <th
                 key={column.header}
-                className={`px-1 py-2.5 font-semibold ${column.className ?? ''}`}
+                className={`px-3 py-2 font-medium ${column.className ?? ''}`}
               >
                 {column.header}
               </th>
@@ -733,12 +709,12 @@ export function DataTable<T>({
             <tr
               key={rowKey(row)}
               style={stagger(Math.min(index, 12))}
-              className="bf-fade border-b border-slate-100 transition-colors last:border-0 hover:bg-teal-50/40"
+              className="bf-fade border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50"
             >
               {columns.map((column) => (
                 <td
                   key={column.header}
-                  className={`px-1 py-3 text-slate-600 ${column.className ?? ''}`}
+                  className={`px-3 py-2.5 text-slate-700 ${column.className ?? ''}`}
                 >
                   {column.cell(row)}
                 </td>
@@ -801,7 +777,7 @@ export function Feed({
   }
 
   return (
-    <ul className="relative space-y-4">
+    <ul className="relative space-y-3.5">
       <span className="absolute bottom-2 left-[5px] top-2 w-px bg-slate-100" />
 
       {items.map((item, index) => (
@@ -819,20 +795,20 @@ export function Feed({
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-3">
               <p
-                className={`truncate text-[12px] ${
+                className={`truncate text-[13px] ${
                   item.is_read
-                    ? 'font-medium text-slate-500'
-                    : 'font-bold text-[var(--surface-ink)]'
+                    ? 'font-normal text-slate-500'
+                    : 'font-semibold text-[var(--surface-ink)]'
                 }`}
               >
                 {item.title}
               </p>
-              <span className="shrink-0 text-[10px] text-slate-400">
+              <span className="shrink-0 text-[12px] text-slate-500">
                 {timeAgo(item.created_at)}
               </span>
             </div>
 
-            <p className="mt-0.5 line-clamp-2 text-[11px] leading-5 text-slate-500">
+            <p className="mt-0.5 line-clamp-2 text-[12px] leading-5 text-slate-500">
               {item.message}
             </p>
           </div>

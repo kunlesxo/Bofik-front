@@ -24,7 +24,7 @@ import type { Placed } from '../dashboards/shared/spec'
 export interface ModulePageSpec {
   eyebrow: string
   title: string
-  subtitle: string
+  subtitle?: string
   widgets: Placed[]
 }
 

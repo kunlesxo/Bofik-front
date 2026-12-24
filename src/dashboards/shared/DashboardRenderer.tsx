@@ -371,7 +371,7 @@ function TableWidget({
             cell: (p) => (
               <div>
                 <p className="font-semibold text-slate-800">{p.name}</p>
-                <p className="text-[10px] text-slate-400">{p.sku}</p>
+                <p className="text-[12px] text-slate-500">{p.sku}</p>
               </div>
             ),
           },
@@ -414,7 +414,7 @@ function TableWidget({
             cell: (l) => (
               <div>
                 <p className="font-semibold text-slate-800">{l.name}</p>
-                <p className="text-[10px] text-slate-400">{l.code}</p>
+                <p className="text-[12px] text-slate-500">{l.code}</p>
               </div>
             ),
           },
@@ -488,6 +488,51 @@ function TableWidget({
     )
   }
 
+  if (widget.table === 'unitCodes') {
+    const state = snapshot.unitCodes
+
+    if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
+
+    // Live codes only; sold-out codes are in the brand and unit code pages. Grouped by product, then code.
+    const rows = state.data
+      .filter((u) => u.status === 'OPEN')
+      .sort((a, b) => a.product.name.localeCompare(b.product.name) || a.code.localeCompare(b.code))
+      .slice(0, limit)
+
+    return (
+      <DataTable
+        rows={rows}
+        rowKey={(u) => u.id}
+        empty="No open unit codes."
+        columns={[
+          {
+            header: 'Unit code',
+            cell: (u) => (
+              <Link
+                to={`/dashboard/unit-codes/${u.id}`}
+                className="font-mono text-xs font-semibold text-teal-700 hover:underline"
+              >
+                {u.code}
+              </Link>
+            ),
+          },
+          { header: 'Product', cell: (u) => u.product.name },
+          { header: 'Branch', cell: (u) => u.location.name },
+          {
+            header: 'Available',
+            className: 'text-right tabular-nums',
+            cell: (u) => formatNumber(u.available_quantity),
+          },
+          {
+            header: 'Price',
+            className: 'text-right tabular-nums',
+            cell: (u) => formatNaira(u.price),
+          },
+        ]}
+      />
+    )
+  }
+
   if (widget.table === 'stockByProduct') {
     const state = snapshot.balances
 
@@ -529,7 +574,7 @@ function TableWidget({
             cell: (r) => (
               <div>
                 <p className="font-semibold text-slate-800">{r.name}</p>
-                <p className="text-[10px] text-slate-400">{r.sku}</p>
+                <p className="text-[12px] text-slate-500">{r.sku}</p>
               </div>
             ),
           },
@@ -578,7 +623,7 @@ function TableWidget({
               <p className="font-semibold text-slate-800">
                 {`${m.first_name} ${m.last_name}`.trim() || m.email}
               </p>
-              <p className="text-[10px] text-slate-400">
+              <p className="text-[12px] text-slate-500">
                 {m.employee_number}
               </p>
             </div>
@@ -629,16 +674,16 @@ function ScopePanel({
       subtitle={`Your workspace as ${role}: the areas in your menu and the data your role may read.`}
       index={index}
     >
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <div>
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+          <p className="mb-2.5 text-[12px] font-medium text-slate-500">
             Your workspace
           </p>
 
           <div className="space-y-3">
             {groups.map((group) => (
               <div key={group.title}>
-                <p className="mb-1.5 text-[10px] font-semibold text-slate-500">
+                <p className="mb-1.5 text-[12px] font-medium text-slate-500">
                   {group.title}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -646,7 +691,7 @@ function ScopePanel({
                     <Link
                       key={entry.key}
                       to={entry.path}
-                      className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-medium text-slate-600 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
+                      className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[12px] font-medium text-slate-600 transition-colors hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
                     >
                       {entry.label}
                     </Link>
@@ -658,7 +703,7 @@ function ScopePanel({
         </div>
 
         <div>
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+          <p className="mb-2.5 text-[12px] font-medium text-slate-500">
             Data your role can read
           </p>
 
@@ -681,12 +726,12 @@ function ScopePanel({
                   {loading ? (
                     <Skeleton className="h-4 w-16" />
                   ) : live ? (
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-emerald-700">
                       <CheckCircle2 size={13} />
                       Live
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-400">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
                       <Lock size={12} />
                       Not in your role
                     </span>
@@ -728,7 +773,7 @@ function WidgetView({
 
     case 'kpis':
       return (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {widget.items.map((item, i) => {
             const source = item.metric ? METRIC_SOURCE[item.metric] : null
 
@@ -926,7 +971,7 @@ export function WidgetGrid({
   role?: string
 }) {
   return (
-    <div className="bf-role-widget-grid grid gap-5 lg:grid-cols-3">
+    <div className="bf-role-widget-grid grid gap-4 lg:grid-cols-3">
       {widgets.map((widget, i) => {
         const span =
           widget.type === 'kpis' || widget.type === 'scope'
@@ -966,7 +1011,7 @@ export default function DashboardRenderer({
     profile.first_name || profile.full_name.split(' ')[0] || 'there'
 
   return (
-    <div className="bf-role-dashboard space-y-6" data-dashboard={active.hero.eyebrow}>
+    <div className="bf-role-dashboard space-y-5" data-dashboard={active.hero.eyebrow}>
       <HeroBanner
         eyebrow={active.hero.eyebrow}
         title={active.hero.title ?? `${greeting()}, ${firstName}`}

@@ -24,7 +24,7 @@ import {
   type PurchaseOrderRecord,
 } from '../api/procurement'
 import { getUnmatchedPayments, type BankPayment } from '../api/payments'
-import { getSalesOrders, type SalesOrder } from '../api/unitcodes'
+import { getSalesOrders, getUnitCodes, type SalesOrder, type UnitCode } from '../api/unitcodes'
 
 // The viewer's local calendar day, as YYYY-MM-DD.
 export function localToday(): string {
@@ -41,6 +41,7 @@ export interface SourceData {
   customers: CustomerSummary[]
   notifications: NotificationList
   salesOrders: SalesOrder[]
+  unitCodes: UnitCode[]
   dailySales: DailySalesReport
   purchaseOrders: PurchaseOrderRecord[]
   invoices: InvoiceRecord[]
@@ -69,6 +70,7 @@ export const loaders: { [K in SourceKey]: () => Promise<SourceData[K]> } = {
   customers: () => getCustomers(),
   notifications: () => listNotifications({ limit: 8 }),
   salesOrders: () => getSalesOrders(),
+  unitCodes: () => getUnitCodes(),
   dailySales: () => getDailySalesReport({ date: localToday() }),
   purchaseOrders: () => getOrders(),
   invoices: () => getInvoices(),
