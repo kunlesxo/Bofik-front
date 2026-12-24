@@ -1,6 +1,10 @@
 /* Bofik enterprise UI system: shared presentation layer.
    Applied to role dashboards and operational pages; no workflow logic. */
 
+/* Readable branch header (from the executive branch sales commit). */
+.bf-branch-head :is(p, span, h1, h2) { color: #fff !important; }
+.bf-branch-head > div { padding: 16px 20px; }
+
 /* Design tokens: the single source for colour, type, radius and elevation.
    Components use these names, or the Tailwind classes that match them. */
 :root {
