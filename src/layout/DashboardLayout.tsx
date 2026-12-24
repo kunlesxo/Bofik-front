@@ -12,7 +12,7 @@ import {
 
 import { logout } from '../auth/auth'
 import { getMyStaffProfile, type StaffProfile } from '../api/profile'
-import { flatNav, navFor, titleFor } from '../roles/registry'
+import { canAccess, flatNav, navFor, titleFor } from '../roles/registry'
 import NavSearch from './NavSearch'
 import NotificationBell from './NotificationBell'
 
@@ -233,6 +233,10 @@ export default function DashboardLayout() {
             </div>
           )}
         </div>
+
+        {canAccess(profile.primary_role, '/dashboard/sales-terminal') && (
+          <Link to="/dashboard/sales-terminal" className="bf-new-sale">+ New sale</Link>
+        )}
 
         <nav className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
           {groups.map((group, groupIndex) => (

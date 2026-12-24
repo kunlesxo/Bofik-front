@@ -55,6 +55,7 @@ export function useSources(keys: SourceKey[]): Snapshot {
 
     let alive = true
 
+    function pull() {
     for (const key of list) {
       load(key)
         .then((data) => {
@@ -74,9 +75,15 @@ export function useSources(keys: SourceKey[]): Snapshot {
           }
         })
     }
+    }
+
+    pull()
+    // Keep open screens in step with sales and receipts made elsewhere.
+    const timer = setInterval(pull, 30_000)
 
     return () => {
       alive = false
+      clearInterval(timer)
     }
   }, [list, injected])
 
