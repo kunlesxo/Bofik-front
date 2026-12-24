@@ -236,6 +236,8 @@ export function canAccess(
   workplace?: Workplace | null,
 ): boolean {
   if (pathname === '/dashboard') return true
+  // The terminal has no sidenav item: whoever has Sales orders may sell.
+  if (pathname === '/dashboard/sales-terminal') pathname = '/dashboard/sales-orders'
 
   return flatNav(role, workplace).some((entry) => {
     // "/dashboard" is every role's overview. It must match only itself,
