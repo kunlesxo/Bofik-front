@@ -57,3 +57,7 @@ body, .bf-canvas, .bf-workspace-main { background-color: #edf0f4; }
 .bf-stat-card { background: #fff !important; min-height: 0 !important; }
 .bf-stat-card [class*="mt-"] { margin-top: 4px !important; }
 .bf-panel ol > li, .bf-panel [class*="rounded-2xl"] { border-radius: 4px !important; padding: 10px !important; }
+
+/* One shared page width and left edge for every screen. */
+.bf-workspace-main > * { width: 100%; max-width: 1280px !important; margin-left: auto !important; margin-right: auto !important; }
+.bf-workspace-main > * > [class*="max-w-"][class*="mx-auto"] { max-width: none !important; padding-left: 0; padding-right: 0; }

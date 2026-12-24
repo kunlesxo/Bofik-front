@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ShoppingCart, Plus, Loader2, ScanBarcode, CheckCircle2, Trash2 } from 'lucide-react'
+import { ShoppingCart, Plus, Loader2, CheckCircle2, Trash2 } from 'lucide-react'
 import { openCart, addCartLine, removeCartLine, checkoutCart, getUnitCodes, type Cart, type UnitCode } from '../api/unitcodes'
 import { getMyStaffProfile } from '../api/profile'
 
@@ -8,10 +8,11 @@ export default function SalesTerminalPage() {
   const [cart, setCart] = useState<Cart | null>(null)
   const [codes, setCodes] = useState<UnitCode[]>([])
   const [locationId, setLocationId] = useState<string | null>(null)
-  const [selectedCode, setSelectedCode] = useState('')
   const [quantity, setQuantity] = useState(1)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+  const [search, setSearch] = useState('')
+  const [done, setDone] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -22,7 +23,7 @@ export default function SalesTerminalPage() {
         if (!locId) throw new Error('No workplace assigned to your account.')
         setLocationId(locId)
         const data = await getUnitCodes({ location: locId, status: 'OPEN' })
-        setCodes(data.filter((c) => c.available_quantity > 0))
+        setCodes(data)
       } catch (err: any) {
         setError(err.message || 'Failed to load data.')
       } finally {
@@ -47,21 +48,31 @@ export default function SalesTerminalPage() {
     }
   }
 
-  async function handleAddLine(e: FormEvent) {
-    e.preventDefault()
-    if (!cart || !selectedCode) return
+  async function addCode(codeId: string) {
+    if (!cart || busy) return
     setBusy(true)
     setError(null)
     try {
-      const updated = await addCartLine(cart.id, selectedCode, quantity)
-      setCart(updated)
-      setSelectedCode('')
+      setCart(await addCartLine(cart.id, codeId, quantity))
       setQuantity(1)
+      setSearch('')
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Failed to add to cart.')
     } finally {
       setBusy(false)
     }
+  }
+
+  const term = search.trim().toLowerCase()
+  const shown = codes.filter(
+    (c) => c.available_quantity > 0 && `${c.code} ${c.product.name}`.toLowerCase().includes(term),
+  )
+
+  // Enter in the search box: a scanned code, or the only match, goes straight in.
+  function handleScan(e: FormEvent) {
+    e.preventDefault()
+    const hit = shown.find((c) => c.code.toLowerCase() === term) ?? (shown.length === 1 ? shown[0] : null)
+    if (hit) addCode(hit.id)
   }
 
   async function handleRemoveLine(codeId: string) {
@@ -83,12 +94,12 @@ export default function SalesTerminalPage() {
     setError(null)
     try {
       await checkoutCart(cart.id)
-      alert('Sale complete!')
+      setDone(`Sale to ${cart.customer_name} completed: ₦${Number(cart.total_amount).toLocaleString()}`)
       setCart(null)
       setCustomerName('')
       if (locationId) {
         const data = await getUnitCodes({ location: locationId, status: 'OPEN' })
-        setCodes(data.filter((c) => c.available_quantity > 0))
+        setCodes(data)
       }
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Checkout failed.')
@@ -105,7 +116,7 @@ export default function SalesTerminalPage() {
         <div className="text-center mb-6">
           <div className="mx-auto w-12 h-12 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-4"><ShoppingCart size={24} /></div>
           <h2 className="text-xl font-bold text-slate-900">New Sale</h2>
-          <p className="text-sm text-slate-500 mt-1">Start a cart to begin scanning unit codes.</p>
+          <p className="text-sm text-slate-500 mt-1">{done || 'Enter the customer name to start.'}</p>
         </div>
         <form onSubmit={handleStartCart} className="space-y-4">
           <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Customer name" className="w-full h-11 px-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none" />
@@ -116,66 +127,70 @@ export default function SalesTerminalPage() {
     )
   }
 
-  return (
-    <div className="max-w-6xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-slate-200 h-fit">
-        <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2"><ScanBarcode size={18} className="text-teal-600" />Add Unit Code</h3>
-        <form onSubmit={handleAddLine} className="space-y-3">
-          <select required value={selectedCode} onChange={(e) => setSelectedCode(e.target.value)} className="w-full h-11 px-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20">
-            <option value="">-- Choose code --</option>
-            {codes.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.product.name} ({c.available_quantity} left)</option>)}
-          </select>
-          <input type="number" min={1} value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} className="w-full h-11 px-3 border border-slate-300 rounded-lg" />
-          <button type="submit" disabled={busy || !selectedCode} className="w-full h-11 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg flex items-center justify-center gap-2">{busy ? <Loader2 className="animate-spin" size={18} /> : <><Plus size={18} /> Add to Cart</>}</button>
-        </form>
-        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
-      </div>
+  const naira = (v: string | number) => `₦${Number(v).toLocaleString()}`
 
-      <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-8rem)]">
-        <div className="p-6 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">Cart for {cart.customer_name}</h2>
-            <p className="text-sm text-slate-500">Location: {cart.location}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm text-slate-500">Total</p>
-            <p className="text-2xl font-bold text-teal-700">₦{Number(cart.total_amount).toLocaleString()}</p>
-          </div>
-        </div>
-        <div className="flex-1 overflow-y-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-white text-xs uppercase text-slate-400 border-b border-slate-100 sticky top-0">
+  return (
+    <div className="grid gap-3 lg:grid-cols-5">
+      <section className="bf-panel rounded border border-slate-200 bg-white p-3 lg:col-span-2">
+        <form onSubmit={handleScan} className="flex gap-2">
+          <input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Scan or search product" aria-label="Scan or search product" className="form-input flex-1" />
+          <input type="number" min={1} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))} aria-label="Quantity to add" className="form-input !w-20 text-center" />
+        </form>
+        {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+        <ul className="mt-2 max-h-72 divide-y divide-slate-100 overflow-y-auto lg:max-h-[calc(100vh-16rem)]">
+          {shown.map((c) => (
+            <li key={c.id}>
+              <button type="button" disabled={busy} onClick={() => addCode(c.id)} className="flex w-full items-center justify-between gap-3 px-2 py-3 text-left hover:bg-teal-50 disabled:opacity-50">
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900">{c.product.name}</span>
+                  <span className="text-xs text-slate-500">{c.code}, {c.available_quantity} left</span>
+                </span>
+                <Plus size={18} className="shrink-0 text-teal-700" />
+              </button>
+            </li>
+          ))}
+          {shown.length === 0 && <li className="py-8 text-center text-sm text-slate-500">No matching stock at this location.</li>}
+        </ul>
+      </section>
+
+      <section className="bf-panel flex flex-col rounded border border-slate-200 bg-white p-3 lg:col-span-3">
+        <h2>Cart for {cart.customer_name}</h2>
+        <div className="flex-1 overflow-x-auto">
+          <table className="bf-data-table w-full text-sm">
+            <thead>
               <tr>
-                <th className="px-4 py-3">Code</th>
-                <th className="px-4 py-3">Product</th>
-                <th className="px-4 py-3">Qty</th>
-                <th className="px-4 py-3">Price</th>
-                <th className="px-4 py-3">Total</th>
-                <th></th>
+                <th className="px-2 text-left">Item</th>
+                <th className="px-2 text-right">Qty</th>
+                <th className="px-2 text-right">Price</th>
+                <th className="px-2 text-right">Amount</th>
+                <th><span className="sr-only">Remove</span></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {cart.lines.map((line, idx) => {
                 const codeId = codes.find((c) => c.code === line.unit_code)?.id
                 return (
-                  <tr key={idx}>
-                    <td className="px-4 py-3 font-mono text-xs">{line.unit_code}</td>
-                    <td className="px-4 py-3">{line.product}</td>
-                    <td className="px-4 py-3 font-semibold">{line.quantity}</td>
-                    <td className="px-4 py-3">₦{Number(line.unit_price).toLocaleString()}</td>
-                    <td className="px-4 py-3 font-semibold">₦{Number(line.line_total).toLocaleString()}</td>
-                    <td className="px-4 py-3"><button onClick={() => codeId && handleRemoveLine(codeId)} className="text-rose-500 hover:text-rose-700"><Trash2 size={16} /></button></td>
+                  <tr key={idx} className="border-b border-slate-100">
+                    <td className="px-2"><span className="block font-semibold">{line.product}</span><span className="text-xs text-slate-500">{line.unit_code}</span></td>
+                    <td className="px-2 text-right">{line.quantity}</td>
+                    <td className="px-2 text-right">{naira(line.unit_price)}</td>
+                    <td className="px-2 text-right font-semibold">{naira(line.line_total)}</td>
+                    <td className="text-right"><button type="button" disabled={busy} aria-label={`Remove ${line.product}`} onClick={() => codeId && handleRemoveLine(codeId)} className="p-2 text-red-700"><Trash2 size={16} /></button></td>
                   </tr>
                 )
               })}
-              {cart.lines.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">Cart is empty.</td></tr>}
+              {cart.lines.length === 0 && <tr><td colSpan={5} className="py-10 text-center text-slate-500">Tap a product to add it.</td></tr>}
             </tbody>
           </table>
         </div>
-        <div className="p-6 border-t border-slate-200">
-          <button onClick={handleCheckout} disabled={busy || cart.lines.length === 0} className="w-full h-12 bg-teal-600 hover:bg-teal-700 text-white font-bold text-lg rounded-lg flex items-center justify-center gap-2 disabled:opacity-50">{busy ? <Loader2 className="animate-spin" size={20} /> : <><CheckCircle2 size={20} /> Complete Sale</>}</button>
+        <div className="mt-3 flex items-end justify-between border-t-2 border-slate-900 pt-3">
+          <span className="text-sm text-slate-500">Total to pay</span>
+          <span className="text-3xl font-semibold text-slate-900">{naira(cart.total_amount)}</span>
         </div>
-      </div>
+        <button type="button" onClick={handleCheckout} disabled={busy || cart.lines.length === 0} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded bg-teal-700 text-lg font-semibold text-white hover:bg-teal-800 disabled:opacity-50">
+          {busy ? <Loader2 className="animate-spin" size={20} /> : <><CheckCircle2 size={20} /> Complete sale</>}
+        </button>
+      </section>
     </div>
   )
 }
