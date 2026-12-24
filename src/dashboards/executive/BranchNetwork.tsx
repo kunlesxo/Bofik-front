@@ -29,6 +29,7 @@ import {
   getLocations,
   type OrganizationalLocation,
 } from '../../api/locations'
+import BranchSales from './BranchSales'
 
 const initialForm = {
   code: '',
@@ -757,7 +758,7 @@ function BranchDetail({
       </button>
 
       {/* Branch identity */}
-      <section className="overflow-hidden rounded-2xl bg-[#123447] text-white shadow-lg">
+      <section className="bf-branch-head overflow-hidden rounded bg-[#123447] text-white">
         <div className="relative p-6 sm:p-8">
           <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -right-5 -top-16 h-48 w-48 rounded-full border border-white/10" />
@@ -911,7 +912,11 @@ function BranchDetail({
           ))}
         </div>
 
-        {activeSection === 'Overview' ? (
+        {(activeSection === 'Overview' || activeSection === 'Sales') && (
+          <BranchSales branchId={branch.id} />
+        )}
+
+        {activeSection === 'Sales' ? null : activeSection === 'Overview' ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {branchModules.map((module) => {
               const Icon = module.icon
@@ -945,9 +950,7 @@ function BranchDetail({
                     {module.description}
                   </p>
 
-                  <p className="mt-4 border-t border-slate-100 pt-3 text-[9px] font-bold tracking-wide text-amber-700">
-                    REPORTING CONNECTION PENDING
-                  </p>
+
                 </button>
               )
             })}

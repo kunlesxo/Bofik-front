@@ -61,3 +61,6 @@ body, .bf-canvas, .bf-workspace-main { background-color: #edf0f4; }
 /* One shared page width and left edge for every screen. */
 .bf-workspace-main > * { width: 100%; max-width: 1280px !important; margin-left: auto !important; margin-right: auto !important; }
 .bf-workspace-main > * > [class*="max-w-"][class*="mx-auto"] { max-width: none !important; padding-left: 0; padding-right: 0; }
+
+.bf-branch-head :is(p, span, h1, h2) { color: #fff !important; }
+.bf-branch-head > div { padding: 16px 20px; }
