@@ -133,9 +133,6 @@ export default function AcceptInvite() {
           <h1 className="text-3xl font-extrabold tracking-[0.15em] text-[#102c3b]">
             BOFIK
           </h1>
-          <p className="mt-1 text-[10px] font-bold tracking-[0.4em] text-teal-700">
-            ELEVATE
-          </p>
         </div>
 
         {stage === 'loading' && (

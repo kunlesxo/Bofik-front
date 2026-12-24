@@ -1123,10 +1123,5 @@ OPERATIONS_MANAGER.site = {
         { label: 'Stock transfers', path: '/dashboard/transfers', icon: Truck, hint: 'Goods moving in and out' },
       ],
     },
-    {
-      type: 'scope',
-      title: 'What you can see',
-      subtitle: 'Your site only. Company-wide stock and figures are at head office.',
-    },
   ],
 }

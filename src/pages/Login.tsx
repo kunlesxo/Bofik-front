@@ -92,9 +92,6 @@ export default function Login({ portal }: LoginProps) {
           <h1 className="text-4xl font-bold tracking-[0.2em] text-white">
             BOFIK
           </h1>
-          <p className="mt-2 text-sm font-semibold tracking-[0.4em] text-teal-400">
-            ELEVATE
-          </p>
           <div className="mt-16">
             <h2 className="text-4xl font-semibold leading-tight text-white tracking-tight">
               Centralized operations.<br />
@@ -115,9 +112,6 @@ export default function Login({ portal }: LoginProps) {
             <h1 className="text-2xl font-bold tracking-[0.2em] text-white">
               BOFIK
             </h1>
-            <p className="mt-1 text-[10px] font-semibold tracking-[0.4em] text-teal-400">
-              ELEVATE
-            </p>
           </div>
 
           {/* Header */}

@@ -57,7 +57,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     subtitle:
       'Inventory, products and branches across every location, with orders, payments and transactions beside them.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -85,7 +84,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     subtitle:
       'The departments you oversee, the locations and people inside them, and exactly what your role is allowed to read.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -111,7 +109,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     subtitle:
       'Every location in the network and the stock each one holds, side by side.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -135,7 +132,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     title: 'Your stock position',
     subtitle: 'What your warehouse holds, and what is moving in and out.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -159,7 +155,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     subtitle:
       'The full stock picture across warehouses and branches, by product, brand and location.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -183,7 +178,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     title: 'What is on your shelves',
     subtitle: 'The products you hold and the transfers waiting for you.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -205,7 +199,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     subtitle:
       'Revenue, collections, what the company owes and how well each day reconciles.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -229,7 +222,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     title: 'Ledger and reconciliation status',
     subtitle: 'Where today’s entries and matches stand.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -250,7 +242,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     title: 'Your branch position',
     subtitle: 'Sales, stock and incoming goods for the branch you run.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -274,7 +265,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     title: 'Customers, catalogue and pricing',
     subtitle: 'What the team can sell, to whom, and at what price.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -297,7 +287,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     title: 'What you can sell',
     subtitle: 'Current prices and brands, so every quote is right.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -319,7 +308,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     title: 'Customers and service quality',
     subtitle: 'The accounts you look after and how well they are served.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -340,7 +328,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     title: 'Your customers and cases',
     subtitle: 'Who you are helping and what is waiting on you.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -359,7 +346,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     title: 'Catalogue, brands and the buying cycle',
     subtitle: 'What Bofik carries, where stock sits, and how purchases flow.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [
@@ -382,7 +368,6 @@ export const OVERVIEWS: Record<string, ModulePageSpec> = {
     title: 'Your jobs and earnings',
     subtitle: 'Deliveries completed, what you have earned and how you are rated.',
     widgets: [
-      { type: 'scope' },
       {
         type: 'kpis',
         items: [

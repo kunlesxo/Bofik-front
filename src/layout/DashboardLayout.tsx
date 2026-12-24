@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  ChevronDown,
   ChevronRight,
   CircleHelp,
   LogOut,
@@ -13,26 +12,15 @@ import {
 import { logout } from '../auth/auth'
 import { getMyStaffProfile, type StaffProfile } from '../api/profile'
 import { canAccess, flatNav, navFor, titleFor } from '../roles/registry'
+import ProfileMenu from './ProfileMenu'
 import NavSearch from './NavSearch'
 import NotificationBell from './NotificationBell'
-
-function getInitials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-
-  if (parts.length === 0) return 'BO'
-
-  return parts
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('')
-}
 
 export default function DashboardLayout() {
   const [profile, setProfile] = useState<StaffProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [brandMenuOpen, setBrandMenuOpen] = useState(false)
 
   const navigate = useNavigate()
   const location = useLocation()
@@ -134,8 +122,6 @@ export default function DashboardLayout() {
   }
 
   const isDirector = profile.primary_role === 'Owner / Director'
-  const displayName = profile.full_name || profile.email
-  const initials = getInitials(displayName)
   const groups = navFor(profile.primary_role, profile.workplace)
   const pageTitle =
     location.pathname === '/dashboard'
@@ -194,11 +180,7 @@ export default function DashboardLayout() {
             ACTIVE ORGANISATION
           </p>
 
-          <button
-            type="button"
-            onClick={() => setBrandMenuOpen((open) => !open)}
-            className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-3 text-left transition hover:bg-white/[0.1]"
-          >
+          <div className="flex w-full items-center gap-3 p-1">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[11px] font-black tracking-wide text-[#102b3b]">
               BD
             </div>
@@ -212,26 +194,7 @@ export default function DashboardLayout() {
               </p>
             </div>
 
-            <ChevronDown
-              size={15}
-              className={`shrink-0 text-slate-400 transition ${
-                brandMenuOpen ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
-
-          {brandMenuOpen && (
-            <div className="bf-pop mt-2 rounded-lg border border-white/10 bg-[#17394b] p-3">
-              <p className="text-[11px] font-semibold text-white">
-                Bofik Distribution
-              </p>
-              <p className="mt-1 text-[10px] leading-5 text-slate-400">
-                This workspace is connected to the Bofik Distribution
-                organisation. Additional organisation workspaces can be
-                added when they are configured.
-              </p>
-            </div>
-          )}
+          </div>
         </div>
 
         {canAccess(profile.primary_role, '/dashboard/sales-terminal') && (
@@ -300,21 +263,6 @@ export default function DashboardLayout() {
         </nav>
 
         <div className="shrink-0 border-t border-white/[0.08] p-4">
-          <div className="mb-3 flex items-center gap-3 rounded-xl bg-white/[0.05] p-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-teal-300/20 bg-teal-400/10 text-[11px] font-bold text-teal-200">
-              {initials}
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[11px] font-semibold text-white">
-                {displayName}
-              </p>
-              <p className="truncate text-[10px] text-slate-400">
-                {profile.primary_role || profile.job_title}
-              </p>
-            </div>
-          </div>
-
           <button
             type="button"
             onClick={handleLogout}
@@ -371,20 +319,7 @@ export default function DashboardLayout() {
 
             <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-teal-700/10 bg-[#e7f2f0] text-[11px] font-bold text-[#126b65]">
-                {initials}
-              </div>
-
-              <div className="hidden min-w-0 md:block">
-                <p className="max-w-[170px] truncate text-[11px] font-semibold text-slate-800">
-                  {displayName}
-                </p>
-                <p className="max-w-[170px] truncate text-[10px] text-slate-400">
-                  {profile.email}
-                </p>
-              </div>
-            </div>
+            <ProfileMenu profile={profile} />
           </div>
         </header>
 
