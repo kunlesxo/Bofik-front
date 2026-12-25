@@ -13,6 +13,7 @@ type UnitCodeRecord = UnitCode & {
   source_code: { id: string; code: string; location: string } | null
   sent_on: Array<{ id: string; code: string; location: string; quantity_received: number; created_at: string }>
   sales: Array<{ order: string; customer: string; quantity: number; unit_price: string; line_total: string; order_status: string; payment_status: string; released_at: string | null }>
+  transactions: Array<{ reference: string; order: string; customer: string; amount: string; received_at: string; source: 'dev_confirmation' | 'bank'; matched_by: string | null }>
   adjustments: Array<{ quantity_change: number; reason: string; status: string; requested_by: string; decided_by: string | null; requested_at: string }>
   events: Array<{ id: number; event_type: string; quantity_change: number; remaining_after: number; reason: string; reference: string; actor: string; created_at: string }>
   cost_per_unit: string | null
@@ -44,6 +45,50 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
       <p className="text-[10px] uppercase tracking-wide text-slate-400">{label}</p>
       <p className="mt-0.5 text-[13px] font-medium text-slate-800">{value ?? '—'}</p>
     </div>
+  )
+}
+
+// Where this code sits in its life: bought, counted in, on sale, sold out.
+function Lifecycle({ record }: { record: UnitCodeRecord }) {
+  const stages = [
+    { label: 'Purchased', detail: record.purchase?.reference ?? 'No purchase linked', done: Boolean(record.purchase) },
+    {
+      label: 'Counted in',
+      detail: record.count ? `${record.count.counted_quantity.toLocaleString()} counted` : 'Waiting for count',
+      done: Boolean(record.count),
+    },
+    {
+      label: record.status === 'STOPPED' ? 'Sales stopped' : 'On sale',
+      detail: `${record.available_quantity.toLocaleString()} available`,
+      done: Boolean(record.count) && record.status !== 'CLOSED',
+    },
+    {
+      label: 'Sold out',
+      detail: record.closed_at ? new Date(record.closed_at).toLocaleDateString('en-NG') : `${record.quantity_remaining.toLocaleString()} left`,
+      done: record.status === 'CLOSED',
+    },
+  ]
+  const current = stages.reduce((last, stage, index) => (stage.done ? index : last), -1)
+
+  return (
+    <ol className="grid gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
+      {stages.map((stage, index) => {
+        const isCurrent = index === current
+        return (
+          <li key={stage.label} className="bg-white px-4 py-3" aria-current={isCurrent ? 'step' : undefined}>
+            <div className="flex items-center gap-2">
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  stage.done ? 'bg-teal-600' : 'border border-slate-300 bg-white'
+                } ${isCurrent ? 'ring-4 ring-teal-600/15' : ''}`}
+              />
+              <span className={`text-[13px] font-semibold ${stage.done ? 'text-slate-900' : 'text-slate-400'}`}>{stage.label}</span>
+            </div>
+            <p className="mt-1 pl-[18px] text-[12px] text-slate-500">{stage.detail}</p>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -88,6 +133,23 @@ export default function UnitCodeRecordPage() {
     { header: 'Released', cell: (s) => s.released_at ? new Date(s.released_at).toLocaleDateString('en-NG') : '—' },
   ]
 
+  const transactionColumns: Column<UnitCodeRecord['transactions'][number]>[] = [
+    { header: 'Reference', cell: (t) => <span className="font-mono text-[11px]">{t.reference}</span> },
+    { header: 'Order', cell: (t) => t.order },
+    { header: 'Customer', cell: (t) => t.customer },
+    { header: 'Amount', cell: (t) => naira(t.amount) },
+    {
+      header: 'Confirmed',
+      cell: (t) => (
+        <span className="text-[12px] text-slate-600">
+          {t.source === 'dev_confirmation' ? 'Dev code' : 'Bank'}
+          {t.matched_by ? ` · ${t.matched_by}` : ''}
+        </span>
+      ),
+    },
+    { header: 'When', cell: (t) => <span className="text-[11px] text-slate-500">{new Date(t.received_at).toLocaleString('en-NG')}</span> },
+  ]
+
   const eventColumns: Column<UnitCodeRecord['events'][number]>[] = [
     { header: 'When', cell: (e) => <span className="text-[11px] text-slate-500">{new Date(e.created_at).toLocaleString('en-NG')}</span> },
     { header: 'What happened', cell: (e) => e.event_type.replace(/_/g, ' ').toLowerCase() },
@@ -104,9 +166,11 @@ export default function UnitCodeRecordPage() {
         subtitle={`${record.location.code} · ${record.location.name}`}
       />
       <div className="flex flex-wrap items-center gap-3 text-[12px]">
-        <Badge tone={STATUS_TONE[record.status]}>{record.status === 'OPEN' ? 'Open for sale' : record.status === 'STOPPED' ? 'Sales stopped' : 'Closed'}</Badge>
+        <Badge tone={STATUS_TONE[record.status]}>{record.status === 'OPEN' ? 'Open for sale' : record.status === 'STOPPED' ? 'Sales stopped' : 'Sold out'}</Badge>
         <Link to="/dashboard/unit-codes" className="font-semibold text-teal-700 hover:underline">Back to unit codes</Link>
       </div>
+
+      <Lifecycle record={record} />
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel title="Product and location">
@@ -149,7 +213,7 @@ export default function UnitCodeRecordPage() {
               <Field label="Counted at" value={new Date(record.count.confirmed_at).toLocaleString('en-NG')} />
             </div>
           ) : (
-            <p className="text-[13px] text-amber-700">Not counted in yet. Nothing from this code can be sold until it is.</p>
+            <p className="text-[13px] text-amber-700">Not counted in yet.</p>
           )}
         </Panel>
 
@@ -162,8 +226,17 @@ export default function UnitCodeRecordPage() {
           </div>
         </Panel>
 
-        <Panel title="Sales from this code" subtitle="Every order that drew from this code">
+        <Panel title="Sales from this code">
           <DataTable columns={salesColumns} rows={record.sales} rowKey={(s) => `${s.order}-${s.quantity}`} empty="No sales from this code yet." />
+        </Panel>
+
+        <Panel title="Successful transactions">
+          <DataTable
+            columns={transactionColumns}
+            rows={record.transactions}
+            rowKey={(t) => t.reference}
+            empty="No successful transactions yet."
+          />
         </Panel>
 
         <Panel title="Adjustments">
@@ -180,7 +253,7 @@ export default function UnitCodeRecordPage() {
         </Panel>
       </div>
 
-      <Panel title="History" subtitle="Every change to this code, in order">
+      <Panel title="History">
         <DataTable columns={eventColumns} rows={record.events} rowKey={(e) => String(e.id)} empty="No history yet." />
       </Panel>
     </div>

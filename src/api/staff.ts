@@ -1,5 +1,6 @@
 
 import api from './client'
+import { requestConfig, toRequestBody } from './formData'
 
 export type StaffStatus = 'ACTIVE' | 'SUSPENDED' | 'TERMINATED'
 
@@ -16,6 +17,7 @@ export interface StaffMember {
   date_joined: string
   primary_role: string | null
   roles: string[]
+  photo?: string | null
   created_at: string
 }
 
@@ -36,6 +38,8 @@ export interface CreateStaffPayload {
   employee_number: string
   role_id: number
   date_joined?: string
+  /** Only set when a photo is chosen. */
+  photo?: File
 }
 
 export interface StaffAuditEntry {
@@ -69,9 +73,11 @@ export async function getStaffRoles(): Promise<StaffRole[]> {
 export async function createStaff(
   payload: CreateStaffPayload,
 ): Promise<StaffMember> {
+  const body = toRequestBody(payload)
   const response = await api.post<StaffMember>(
     'accounts/staff/',
-    payload,
+    body,
+    requestConfig(body),
   )
   return response.data
 }

@@ -1,16 +1,23 @@
 @import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 @import "./styles/motion.css";
 @import "./styles/surfaces.css";
+@import "./styles/enterprise.css";
 
 :root {
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--bf-font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  color: #172b3a;
-  background: #f4f6f8;
+  color: #182b3b;
+  background: #f5f7fa;
+  font-optical-sizing: auto;
 }
 
 /* Professional focus ring for every interactive element */
@@ -28,31 +35,34 @@
 
 ::selection {
   background: rgb(15 118 110 / 18%);
+  color: #123447;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background: #f5f7fa;
 }
 
 .form-input {
-  display: block;
-  width: 100%;
-  min-height: 42px;
-  border: 1px solid #e2e8f0;
-  border-radius: 9px;
-  background: #fff;
-  padding: 9px 12px;
-  color: #334155;
-  font-size: 13px;
-  font-weight: 400;
-  outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  display: block; width: 100%; min-height: 42px; border: 1px solid #dbe3ea;
+  border-radius: 10px; background: #fff; padding: 9px 12px; color: #26394a;
+  font-size: 13px; font-weight: 400; outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.form-input:hover {
+  border-color: #b8c8d3;
 }
 
 .form-input:focus {

@@ -1,0 +1,202 @@
+/* Bofik enterprise UI system: shared presentation layer.
+   Applied to role dashboards and operational pages; no workflow logic. */
+
+/* Design tokens: the single source for colour, type, radius and elevation.
+   Components use these names, or the Tailwind classes that match them. */
+:root {
+  color-scheme: light;
+
+  /* Colour */
+  --bf-ink: #142f42;
+  --bf-ink-2: #1d4055;
+  --bf-teal: #0e827b;
+  --bf-teal-bright: #16a394;
+  --bf-teal-soft: #e8f5f3;
+  --bf-canvas: #f4f7fa;
+  --bf-surface: #ffffff;
+  --bf-line: #e3eaf0;
+  --bf-line-soft: #edf2f6;
+  --bf-text: #243749;
+  --bf-text-strong: #132f42;
+  --bf-muted: #718295;
+
+  /* Type: IBM Plex is self-hosted in index.css. Tabular figures for every amount. */
+  --bf-font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bf-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bf-text-xs: 12px;
+  --bf-text-sm: 13px;
+  --bf-text-md: 14px;
+  --bf-text-lg: 16px;
+  --bf-text-xl: 20px;
+  --bf-text-display: 28px;
+
+  /* Radius: three steps that match Tailwind rounded-md, -lg and -xl. */
+  --bf-radius-sm: 6px;
+  --bf-radius-md: 8px;
+  --bf-radius-lg: 12px;
+
+  /* Elevation: hairline borders by default; one shadow for hover and overlays. */
+  --bf-shadow: 0 1px 2px rgb(17 43 61 / 4%);
+  --bf-shadow-hover: 0 8px 24px rgb(17 43 61 / 8%);
+}
+html { background: var(--bf-canvas); }
+body { color: var(--bf-text); background: var(--bf-canvas); }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+::placeholder { color: #9aa8b5; opacity: 1; }
+:focus-visible { outline: 2px solid #168f85; outline-offset: 3px; }
+
+/* Application frame */
+.bf-workspace { background: var(--bf-canvas); }
+.bf-sidebar {
+  background: linear-gradient(180deg, #102c3d 0%, #123448 54%, #102b3b 100%);
+  box-shadow: 16px 0 42px rgb(8 27 40 / 12%);
+}
+.bf-sidebar nav { scrollbar-color: rgb(148 163 184 / 28%) transparent; }
+.bf-sidebar nav > div > p { color: #8195a5; }
+.bf-topbar {
+  background: rgb(255 255 255 / 94%);
+  border-bottom-color: #e4ebf1;
+  box-shadow: 0 5px 24px rgb(16 42 60 / 4%);
+}
+.bf-workspace-main { width: 100%; }
+.bf-page { animation: bf-enter 280ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes bf-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.bf-nav-link { min-height: 36px; border: 1px solid transparent; border-radius: var(--bf-radius-md); transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.bf-nav-link[data-active="true"] { background: rgb(36 179 164 / 13%); border-color: rgb(75 190 177 / 16%); box-shadow: inset 3px 0 #40b9aa; }
+.bf-nav-link:not([data-active="true"]):hover { transform: translateX(2px); }
+
+/* Page headers */
+.bf-page-header { margin-bottom: 2px; }
+.bf-page-header p { max-width: 760px; }
+main h1, main h2, main h3 { letter-spacing: -.01em; }
+main h2 { color: #18384c; }
+main section, main article { scroll-margin-top: 96px; }
+
+/* Panels and stat cards: hairline borders, no shadow at rest. */
+.bf-panel { transition: border-color 160ms ease; }
+.bf-panel:hover { border-color: #d5e2e9; }
+.bf-stat-card { transition: border-color 160ms ease; }
+.bf-stat-card:hover { border-color: #cfdde5; }
+
+/* Data tables across all departments */
+.bf-data-table { border-radius: var(--bf-radius-md); }
+.bf-data-table table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.bf-data-table thead tr { background: #f8fafc; }
+.bf-data-table thead th {
+  padding: 9px 12px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--bf-line);
+}
+.bf-data-table tbody td { padding: 10px 12px; border-bottom: 1px solid var(--bf-line-soft); color: #334155; vertical-align: middle; }
+.bf-data-table tbody tr:last-child td { border-bottom: 0; }
+.bf-data-table tbody tr { transition: background 140ms ease; }
+.bf-data-table tbody tr:hover { background: #f8fafc; }
+
+/* Forms and buttons used by dedicated operational pages */
+main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+main select, main textarea,
+form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+form select, form textarea {
+  border-color: #dce5eb;
+  border-radius: var(--bf-radius-md);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+main input:focus, main select:focus, main textarea:focus,
+form input:focus, form select:focus, form textarea:focus {
+  border-color: #16877f;
+  box-shadow: 0 0 0 3px rgb(22 135 127 / 10%);
+  outline: none;
+}
+main label, form label { color: #526477; }
+main button, form button { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+main button:active, form button:active { transform: translateY(1px); }
+main button:disabled, form button:disabled { cursor: not-allowed; opacity: .58; }
+
+/* Cards, filters, data visualizations, and status treatments */
+main [class*="rounded-"][class*="border"][class*="bg-white"] { transition: border-color 180ms ease, box-shadow 180ms ease; }
+main [class*="shadow-sm"] { box-shadow: var(--bf-shadow); }
+main [class*="rounded-full"][class*="text-xs"],
+main [class*="rounded-full"][class*="text-[10px]"] { font-weight: 600; letter-spacing: 0; }
+main svg { flex-shrink: 0; }
+main a { text-underline-offset: 3px; }
+
+/* Procurement and other nested workspaces */
+main [role="tablist"] { border-bottom-color: #e4ebf0; }
+main [role="tab"][aria-selected="true"] { color: #087e76; border-color: #0e9186; }
+main hr { border-color: #e7edf2; }
+
+/* Role dashboards: calm page intro with a department accent tab. */
+.bf-role-dashboard { --bf-dashboard-accent: #13877f; }
+.bf-hero { position: relative; background: var(--bf-surface); box-shadow: none; }
+.bf-hero::before {
+  position: absolute; top: 0; left: 20px; width: 36px; height: 3px;
+  content: ""; border-radius: 0 0 3px 3px;
+  background: var(--bf-dashboard-accent, var(--bf-teal));
+}
+.bf-role-dashboard .bf-role-widget-grid { align-items: stretch; gap: 14px; }
+.bf-role-dashboard .bf-role-widget-grid > div { min-width: 0; }
+.bf-role-dashboard .bf-panel { height: 100%; }
+.bf-role-dashboard .bf-panel table { min-width: 560px; }
+.bf-role-dashboard .bf-panel:has(.bf-data-table) { overflow: hidden; }
+
+/* Department accents: only the tab colour changes between departments. */
+.bf-role-dashboard[data-dashboard="EXECUTIVE OFFICE"] { --bf-dashboard-accent: #b58a43; }
+.bf-role-dashboard[data-dashboard="FINANCE CONTROL"],
+.bf-role-dashboard[data-dashboard="ACCOUNTS WORKBENCH"] { --bf-dashboard-accent: #278b83; }
+.bf-role-dashboard[data-dashboard="OPERATIONS COMMAND"],
+.bf-role-dashboard[data-dashboard="WAREHOUSE CONTROL"],
+.bf-role-dashboard[data-dashboard="SITE OPERATIONS"] { --bf-dashboard-accent: #397fa5; }
+.bf-role-dashboard[data-dashboard="INVENTORY CONTROL"],
+.bf-role-dashboard[data-dashboard="STOCK DESK"] { --bf-dashboard-accent: #638b55; }
+.bf-role-dashboard[data-dashboard="PROCUREMENT"] { --bf-dashboard-accent: #a77b48; }
+.bf-role-dashboard[data-dashboard="SALES COMMAND"],
+.bf-role-dashboard[data-dashboard="MY SALES DESK"] { --bf-dashboard-accent: #168f8c; }
+.bf-role-dashboard[data-dashboard="CUSTOMER CARE"],
+.bf-role-dashboard[data-dashboard="SUPPORT DESK"] { --bf-dashboard-accent: #8874b3; }
+.bf-role-dashboard[data-dashboard="BRANCH OPERATIONS"] { --bf-dashboard-accent: #b98a4a; }
+.bf-role-dashboard[data-dashboard="GENERAL MANAGEMENT"] { --bf-dashboard-accent: #1c7f7a; }
+
+/* Executive network dashboard: a reporting workspace. */
+.bf-executive-dashboard { color: var(--bf-text); }
+.bf-executive-header { padding: 0 0 16px; border-color: #dce6ec; }
+.bf-executive-header h1 { margin-top: 4px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; color: var(--bf-text-strong); }
+.bf-executive-header input, .bf-executive-header select {
+  min-height: 36px; padding: 6px 10px; border: 1px solid #dbe5eb; border-radius: var(--bf-radius-md);
+  background: #fff; color: #294357; font-size: 13px;
+}
+.bf-executive-kpis { gap: 1px; border-color: var(--bf-line); background: var(--bf-line); border-radius: var(--bf-radius-lg); box-shadow: none; }
+.bf-executive-kpis > div { min-height: 96px; padding: 16px 18px; }
+.bf-executive-kpis > div p:first-child { font-size: 12px; font-weight: 500; color: var(--bf-muted); }
+.bf-executive-kpis > div p:last-child { margin-top: 6px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--bf-text-strong); }
+.bf-executive-surface { min-width: 0; overflow: hidden; border-color: var(--bf-line); box-shadow: none; }
+.bf-executive-surface table thead { background: #f8fafc; }
+.bf-executive-surface table th { padding-top: 9px; padding-bottom: 9px; font-size: 12px; font-weight: 500; color: #64748b; }
+.bf-executive-surface table td { padding-top: 10px; padding-bottom: 10px; }
+.bf-executive-surface tbody tr { transition: background .15s ease; }
+.bf-executive-surface tbody tr:hover { background: #f8fafc; }
+
+/* Responsive operational workspace */
+@media (max-width: 1024px) {
+  .bf-workspace-main { padding-left: 22px; padding-right: 22px; }
+}
+@media (max-width: 768px) {
+  .bf-workspace-main { padding: 16px 12px 24px !important; }
+  .bf-topbar { height: 60px; padding-left: 12px; padding-right: 12px; }
+  .bf-page-header { align-items: flex-start; gap: 14px; padding-bottom: 14px; }
+  .bf-data-table { overflow-x: auto; }
+  .bf-data-table table { min-width: 650px; }
+  main [class*="grid-cols-"] { gap: 12px; }
+  .bf-role-dashboard .bf-role-widget-grid { gap: 12px; }
+  .bf-executive-header { align-items: flex-start; }
+  .bf-executive-header > div:last-child { width: 100%; align-items: stretch; }
+  .bf-executive-header label { flex: 1 1 140px; justify-content: space-between; }
+  .bf-executive-header input, .bf-executive-header select { min-width: 0; max-width: 100%; }
+  .bf-executive-surface { border-radius: var(--bf-radius-lg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

@@ -91,6 +91,265 @@ function TableWidget({
     return <SkeletonRows />
   }
 
+  if (widget.table === 'openSales' || widget.table === 'recentSales') {
+    const state = snapshot.salesOrders
+    const places = snapshot.locations
+
+    if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
+
+    const open = widget.table === 'openSales'
+    const names = new Map<string, string>()
+
+    // Sales orders carry the branch code, not its id.
+    if (places?.status === 'ready') {
+      places.data.forEach((l) => names.set(l.code, l.name))
+    }
+
+    // Open sales are the ones not yet released; recent sales keep every status.
+    const rows = state.data
+      .filter((o) => !open || o.status === 'PENDING')
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, limit)
+
+    return (
+      <DataTable
+        rows={rows}
+        rowKey={(o) => o.reference}
+        empty={open ? 'No open orders.' : 'No orders yet.'}
+        columns={[
+          {
+            header: 'Order',
+            cell: (o) => <span className="font-mono text-xs">{o.reference}</span>,
+          },
+          { header: 'Customer', cell: (o) => o.customer_name },
+          { header: 'Branch', cell: (o) => names.get(o.location) ?? o.location },
+          {
+            header: 'Amount',
+            className: 'text-right',
+            cell: (o) => formatNaira(o.total_amount),
+          },
+          open
+            ? {
+                header: 'Payment',
+                cell: (o) => (
+                  <Badge tone={o.payment_status === 'PAID' ? 'emerald' : 'amber'}>
+                    {o.payment_status.toLowerCase()}
+                  </Badge>
+                ),
+              }
+            : {
+                header: 'Status',
+                cell: (o) =>
+                  o.status === 'CANCELLED' ? (
+                    <Badge tone="rose">cancelled</Badge>
+                  ) : o.status === 'RELEASED' ? (
+                    <Badge tone="emerald">released</Badge>
+                  ) : o.payment_status === 'PAID' ? (
+                    <Badge tone="blue">ready to release</Badge>
+                  ) : (
+                    <Badge tone="amber">awaiting payment</Badge>
+                  ),
+              },
+        ]}
+      />
+    )
+  }
+
+  if (widget.table === 'customers') {
+    const state = snapshot.customers
+
+    if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
+
+    return (
+      <DataTable
+        rows={state.data.slice(0, limit)}
+        rowKey={(c) => c.id}
+        empty="No customers yet."
+        columns={[
+          {
+            header: 'Customer',
+            cell: (c) =>
+              [c.first_name, c.last_name].filter(Boolean).join(' ') || 'Unnamed',
+          },
+          { header: 'Phone', cell: (c) => c.phone_number || '—' },
+          { header: 'City', cell: (c) => c.city || '—' },
+          {
+            header: 'Joined',
+            className: 'text-right',
+            cell: (c) =>
+              c.created_at
+                ? new Date(c.created_at).toLocaleDateString('en-NG', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })
+                : '—',
+          },
+        ]}
+      />
+    )
+  }
+
+  if (widget.table === 'purchaseOrders') {
+    const state = snapshot.purchaseOrders
+
+    if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
+
+    const tone = (status: string) =>
+      status === 'RECEIVED'
+        ? 'emerald'
+        : status === 'AWAITING_APPROVAL'
+          ? 'amber'
+          : 'slate'
+
+    return (
+      <DataTable
+        rows={state.data
+          .filter((po) => po.status !== 'CANCELLED')
+          .slice(0, limit)}
+        rowKey={(po) => po.id}
+        empty="No purchase orders yet."
+        columns={[
+          {
+            header: 'Reference',
+            cell: (po) => <span className="font-mono text-xs">{po.reference}</span>,
+          },
+          { header: 'Supplier', cell: (po) => po.supplier.name },
+          { header: 'Branch', cell: (po) => po.location.name },
+          {
+            header: 'Amount',
+            className: 'text-right',
+            cell: (po) => formatNaira(po.total_amount),
+          },
+          {
+            header: 'Status',
+            cell: (po) => (
+              <Badge tone={tone(po.status)}>
+                {po.status.replace(/_/g, ' ').toLowerCase()}
+              </Badge>
+            ),
+          },
+        ]}
+      />
+    )
+  }
+
+  if (widget.table === 'unmatchedPayments') {
+    const state = snapshot.unmatchedPayments
+
+    if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
+
+    return (
+      <DataTable
+        rows={state.data.slice(0, limit)}
+        rowKey={(p) => p.id}
+        empty="No payments waiting to be matched."
+        columns={[
+          {
+            header: 'Reference',
+            cell: (p) => (
+              <span className="font-mono text-xs">{p.provider_reference}</span>
+            ),
+          },
+          {
+            header: 'Account',
+            cell: (p) => (
+              <span className="font-mono text-xs">{p.account_number}</span>
+            ),
+          },
+          {
+            header: 'Amount',
+            className: 'text-right',
+            cell: (p) => formatNaira(p.amount),
+          },
+          {
+            header: 'Received',
+            cell: (p) =>
+              new Date(p.received_at).toLocaleString('en-NG', {
+                day: 'numeric',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+          },
+        ]}
+      />
+    )
+  }
+
+  if (widget.table === 'supplierPerformance') {
+    const state = snapshot.purchaseOrders
+
+    if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
+
+    // Units received against units ordered, per supplier. Lead times are
+    // not recorded yet, so this is the fill rate only.
+    const bySupplier = new Map<
+      string,
+      { name: string; orders: number; ordered: number; received: number }
+    >()
+
+    for (const po of state.data) {
+      if (po.status === 'CANCELLED') continue
+
+      const row = bySupplier.get(po.supplier.id) ?? {
+        name: po.supplier.name,
+        orders: 0,
+        ordered: 0,
+        received: 0,
+      }
+
+      row.orders += 1
+
+      for (const line of po.lines) {
+        row.ordered += line.quantity_ordered
+        row.received += line.quantity_received
+      }
+
+      bySupplier.set(po.supplier.id, row)
+    }
+
+    const rows = [...bySupplier.values()]
+      .sort((a, b) => b.orders - a.orders)
+      .slice(0, limit)
+      .map((row) => ({
+        ...row,
+        fill: row.ordered ? Math.round((row.received / row.ordered) * 100) : 0,
+      }))
+
+    return (
+      <DataTable
+        rows={rows}
+        rowKey={(row) => row.name}
+        empty="No supplier orders yet."
+        columns={[
+          { header: 'Supplier', cell: (row) => row.name },
+          {
+            header: 'Orders',
+            className: 'text-right',
+            cell: (row) => row.orders,
+          },
+          {
+            header: 'Units received',
+            className: 'text-right',
+            cell: (row) => `${row.received} of ${row.ordered}`,
+          },
+          {
+            header: 'Fill rate',
+            className: 'text-right',
+            cell: (row) => (
+              <Badge
+                tone={row.fill >= 95 ? 'emerald' : row.fill >= 80 ? 'amber' : 'rose'}
+              >
+                {row.fill}%
+              </Badge>
+            ),
+          },
+        ]}
+      />
+    )
+  }
+
   if (widget.table === 'priceList') {
     const state = snapshot.products
 
@@ -112,7 +371,7 @@ function TableWidget({
             cell: (p) => (
               <div>
                 <p className="font-semibold text-slate-800">{p.name}</p>
-                <p className="text-[10px] text-slate-400">{p.sku}</p>
+                <p className="text-[12px] text-slate-500">{p.sku}</p>
               </div>
             ),
           },
@@ -155,7 +414,7 @@ function TableWidget({
             cell: (l) => (
               <div>
                 <p className="font-semibold text-slate-800">{l.name}</p>
-                <p className="text-[10px] text-slate-400">{l.code}</p>
+                <p className="text-[12px] text-slate-500">{l.code}</p>
               </div>
             ),
           },
@@ -229,6 +488,51 @@ function TableWidget({
     )
   }
 
+  if (widget.table === 'unitCodes') {
+    const state = snapshot.unitCodes
+
+    if (state?.status !== 'ready') return <EmptyNote text={NOT_AVAILABLE} />
+
+    // Live codes only; sold-out codes are in the brand and unit code pages. Grouped by product, then code.
+    const rows = state.data
+      .filter((u) => u.status === 'OPEN')
+      .sort((a, b) => a.product.name.localeCompare(b.product.name) || a.code.localeCompare(b.code))
+      .slice(0, limit)
+
+    return (
+      <DataTable
+        rows={rows}
+        rowKey={(u) => u.id}
+        empty="No open unit codes."
+        columns={[
+          {
+            header: 'Unit code',
+            cell: (u) => (
+              <Link
+                to={`/dashboard/unit-codes/${u.id}`}
+                className="font-mono text-xs font-semibold text-teal-700 hover:underline"
+              >
+                {u.code}
+              </Link>
+            ),
+          },
+          { header: 'Product', cell: (u) => u.product.name },
+          { header: 'Branch', cell: (u) => u.location.name },
+          {
+            header: 'Available',
+            className: 'text-right tabular-nums',
+            cell: (u) => formatNumber(u.available_quantity),
+          },
+          {
+            header: 'Price',
+            className: 'text-right tabular-nums',
+            cell: (u) => formatNaira(u.price),
+          },
+        ]}
+      />
+    )
+  }
+
   if (widget.table === 'stockByProduct') {
     const state = snapshot.balances
 
@@ -270,7 +574,7 @@ function TableWidget({
             cell: (r) => (
               <div>
                 <p className="font-semibold text-slate-800">{r.name}</p>
-                <p className="text-[10px] text-slate-400">{r.sku}</p>
+                <p className="text-[12px] text-slate-500">{r.sku}</p>
               </div>
             ),
           },
@@ -319,7 +623,7 @@ function TableWidget({
               <p className="font-semibold text-slate-800">
                 {`${m.first_name} ${m.last_name}`.trim() || m.email}
               </p>
-              <p className="text-[10px] text-slate-400">
+              <p className="text-[12px] text-slate-500">
                 {m.employee_number}
               </p>
             </div>
@@ -370,16 +674,16 @@ function ScopePanel({
       subtitle={`Your workspace as ${role}: the areas in your menu and the data your role may read.`}
       index={index}
     >
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <div>
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+          <p className="mb-2.5 text-[12px] font-medium text-slate-500">
             Your workspace
           </p>
 
           <div className="space-y-3">
             {groups.map((group) => (
               <div key={group.title}>
-                <p className="mb-1.5 text-[10px] font-semibold text-slate-500">
+                <p className="mb-1.5 text-[12px] font-medium text-slate-500">
                   {group.title}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -387,7 +691,7 @@ function ScopePanel({
                     <Link
                       key={entry.key}
                       to={entry.path}
-                      className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-medium text-slate-600 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
+                      className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[12px] font-medium text-slate-600 transition-colors hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
                     >
                       {entry.label}
                     </Link>
@@ -399,7 +703,7 @@ function ScopePanel({
         </div>
 
         <div>
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+          <p className="mb-2.5 text-[12px] font-medium text-slate-500">
             Data your role can read
           </p>
 
@@ -422,12 +726,12 @@ function ScopePanel({
                   {loading ? (
                     <Skeleton className="h-4 w-16" />
                   ) : live ? (
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-emerald-700">
                       <CheckCircle2 size={13} />
                       Live
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-400">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
                       <Lock size={12} />
                       Not in your role
                     </span>
@@ -469,7 +773,7 @@ function WidgetView({
 
     case 'kpis':
       return (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {widget.items.map((item, i) => {
             const source = item.metric ? METRIC_SOURCE[item.metric] : null
 
@@ -482,6 +786,7 @@ function WidgetView({
                 tone={item.tone}
                 hint={item.hint}
                 awaiting={item.awaiting}
+                format={item.format === 'naira' ? formatNaira : undefined}
                 loading={source ? isLoading(snapshot, source) : false}
                 value={item.metric ? metric(item.metric, snapshot) : null}
               />
@@ -510,7 +815,7 @@ function WidgetView({
               rows={rows}
               tone={widget.tone}
               empty={widget.empty}
-              format={formatNumber}
+              format={widget.format === 'naira' ? formatNaira : formatNumber}
             />
           )}
         </Panel>
@@ -666,7 +971,7 @@ export function WidgetGrid({
   role?: string
 }) {
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
+    <div className="bf-role-widget-grid grid gap-4 lg:grid-cols-3">
       {widgets.map((widget, i) => {
         const span =
           widget.type === 'kpis' || widget.type === 'scope'
@@ -706,7 +1011,7 @@ export default function DashboardRenderer({
     profile.first_name || profile.full_name.split(' ')[0] || 'there'
 
   return (
-    <div className="space-y-6">
+    <div className="bf-role-dashboard space-y-5" data-dashboard={active.hero.eyebrow}>
       <HeroBanner
         eyebrow={active.hero.eyebrow}
         title={active.hero.title ?? `${greeting()}, ${firstName}`}

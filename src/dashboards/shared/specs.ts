@@ -104,18 +104,19 @@ export const EXECUTIVE: DashboardSpec = {
     {
       type: 'kpis',
       items: [
-        { label: 'Sales today', icon: ShoppingCart, tone: 'emerald', awaiting: 'Sales' },
-        { label: 'Payments verified', icon: CreditCard, tone: 'teal', awaiting: 'Payments' },
+        { label: 'Sales today', icon: ShoppingCart, tone: 'emerald', metric: 'salesValueToday', format: 'naira' },
+        { label: 'Payments verified', icon: CreditCard, tone: 'teal', metric: 'paymentsVerifiedToday' },
         { label: 'Open transfers', icon: Truck, tone: 'blue', metric: 'transfersOpen', hint: 'Stock on the move' },
         { label: 'Unread alerts', icon: Activity, tone: 'rose', metric: 'unread', hint: 'Needs your attention' },
       ],
     },
     {
-      type: 'awaiting',
+      type: 'bars',
       title: 'Business performance',
       subtitle: 'Sales by branch, updating as each sale is recorded.',
-      module: 'Sales',
-      shape: 'columns',
+      bars: 'salesByBranch',
+      format: 'naira',
+      tone: 'teal',
       span: 2,
     },
     {
@@ -132,11 +133,11 @@ export const EXECUTIVE: DashboardSpec = {
       span: 2,
     },
     {
-      type: 'awaiting',
+      type: 'bars',
       title: 'Fast-moving products',
       subtitle: 'What is selling quickest across branches.',
-      module: 'Sales',
-      shape: 'rows',
+      bars: 'productsSold',
+      tone: 'emerald',
     },
     {
       type: 'bars',
@@ -206,11 +207,12 @@ export const GENERAL_MANAGER: DashboardSpec = {
       ],
     },
     {
-      type: 'awaiting',
+      type: 'bars',
       title: 'Sales by branch',
       subtitle: 'Compare branch performance as sales come in.',
-      module: 'Sales',
-      shape: 'columns',
+      bars: 'salesByBranch',
+      format: 'naira',
+      tone: 'teal',
       span: 2,
     },
     {
@@ -287,7 +289,7 @@ export const OPERATIONS_MANAGER: DashboardSpec = {
       title: 'The journey of goods',
       subtitle: 'From supplier to delivered, with live counts where available.',
       steps: [
-        { label: 'Receive', detail: 'Goods arrive and are verified at a warehouse.', awaiting: 'Procurement' },
+        { label: 'Receive', detail: 'Goods arrive and are verified at a warehouse.', metric: 'purchaseOrdersAwaitingReceipt' },
         { label: 'Store', detail: 'Stock lines held across locations.', metric: 'stockLines' },
         { label: 'Dispatch', detail: 'Transfers still moving between locations.', metric: 'transfersOpen' },
         { label: 'Delivered', detail: 'Transfers fully received.', metric: 'transfersCompleted' },
@@ -362,7 +364,7 @@ export const WAREHOUSE_MANAGER: DashboardSpec = {
       title: 'Goods receiving',
       subtitle: 'Every delivery follows the same steps.',
       steps: [
-        { label: 'Arrival', detail: 'Goods reach the warehouse with their documents.', awaiting: 'Procurement' },
+        { label: 'Arrival', detail: 'Goods reach the warehouse with their documents.', metric: 'purchaseOrdersAwaitingReceipt' },
         { label: 'Verification', detail: 'Quantities and products are checked.', awaiting: 'Procurement' },
         { label: 'Acceptance', detail: 'Damaged or wrong goods are recorded.', awaiting: 'Procurement' },
         { label: 'Storage', detail: 'Accepted stock lines on the shelves.', metric: 'stockLines' },
@@ -556,10 +558,10 @@ export const FINANCE_MANAGER: DashboardSpec = {
     {
       type: 'kpis',
       items: [
-        { label: 'Received today', icon: CreditCard, tone: 'emerald', awaiting: 'Payments' },
-        { label: 'Pending verification', icon: Receipt, tone: 'amber', awaiting: 'Payments' },
+        { label: 'Received today', icon: CreditCard, tone: 'emerald', metric: 'salesValueToday', format: 'naira' },
+        { label: 'Pending verification', icon: Receipt, tone: 'amber', metric: 'unmatchedPayments' },
         { label: 'Branches reconciled', icon: Scale, tone: 'teal', awaiting: 'Finance' },
-        { label: 'Supplier payables', icon: Handshake, tone: 'violet', awaiting: 'Procurement' },
+        { label: 'Approved invoices', icon: Handshake, tone: 'violet', metric: 'approvedInvoiceValue', format: 'naira' },
       ],
     },
     {
@@ -617,7 +619,7 @@ export const ACCOUNTANT: DashboardSpec = {
     {
       type: 'kpis',
       items: [
-        { label: 'Payments to match', icon: CreditCard, tone: 'amber', awaiting: 'Payments' },
+        { label: 'Payments to match', icon: CreditCard, tone: 'amber', metric: 'unmatchedPayments' },
         { label: 'Branch reports to check', icon: ClipboardCheck, tone: 'teal', awaiting: 'Sales' },
         { label: 'Entries posted today', icon: Wallet, tone: 'emerald', awaiting: 'Accounting' },
         { label: 'Open discrepancies', icon: Scale, tone: 'rose', awaiting: 'Finance' },
@@ -679,18 +681,19 @@ export const BRANCH_MANAGER: DashboardSpec = {
     {
       type: 'kpis',
       items: [
-        { label: 'Sales today', icon: ShoppingCart, tone: 'emerald', awaiting: 'Sales' },
+        { label: 'Sales today', icon: ShoppingCart, tone: 'emerald', metric: 'salesValueToday', format: 'naira' },
         { label: 'Stock lines', icon: Layers, tone: 'teal', metric: 'stockLines' },
         { label: 'Incoming transfers', icon: Truck, tone: 'amber', metric: 'transfersOpen' },
         { label: 'Needs review', icon: ShieldCheck, tone: 'rose', metric: 'transfersAttention' },
       ],
     },
     {
-      type: 'awaiting',
+      type: 'bars',
       title: 'Sales this week',
       subtitle: 'Daily sales for your branch.',
-      module: 'Sales',
-      shape: 'columns',
+      bars: 'salesByDay',
+      format: 'naira',
+      tone: 'teal',
       span: 2,
     },
     {
@@ -746,18 +749,19 @@ export const SALES_MANAGER: DashboardSpec = {
     {
       type: 'kpis',
       items: [
-        { label: 'Orders today', icon: ShoppingCart, tone: 'emerald', awaiting: 'Orders' },
-        { label: 'Sales value', icon: Wallet, tone: 'teal', awaiting: 'Sales' },
+        { label: 'Orders today', icon: ShoppingCart, tone: 'emerald', metric: 'salesOrdersToday' },
+        { label: 'Sales value', icon: Wallet, tone: 'teal', metric: 'salesValueToday', format: 'naira' },
         { label: 'Customers', icon: Users, tone: 'violet', metric: 'customers', hint: 'Registered accounts' },
         { label: 'Active products', icon: Package, tone: 'amber', metric: 'productsActive' },
       ],
     },
     {
-      type: 'awaiting',
+      type: 'bars',
       title: 'Sales trend',
       subtitle: 'Revenue across branches over time.',
-      module: 'Sales',
-      shape: 'line',
+      bars: 'salesByDay',
+      format: 'naira',
+      tone: 'teal',
       span: 2,
     },
     {
@@ -808,8 +812,8 @@ export const SALES_OFFICER: DashboardSpec = {
     {
       type: 'kpis',
       items: [
-        { label: 'My orders today', icon: ShoppingCart, tone: 'emerald', awaiting: 'Orders' },
-        { label: 'My sales value', icon: Wallet, tone: 'teal', awaiting: 'Sales' },
+        { label: 'Branch orders today', icon: ShoppingCart, tone: 'emerald', metric: 'salesOrdersToday' },
+        { label: 'Branch sales value', icon: Wallet, tone: 'teal', metric: 'salesValueToday', format: 'naira' },
         { label: 'Customers', icon: Users, tone: 'violet', metric: 'customers' },
         { label: 'Products available', icon: Package, tone: 'amber', metric: 'productsActive' },
       ],
@@ -834,11 +838,10 @@ export const SALES_OFFICER: DashboardSpec = {
       ],
     },
     {
-      type: 'awaiting',
+      type: 'table',
       title: 'My open orders',
       subtitle: 'Orders waiting on payment or dispatch.',
-      module: 'Orders',
-      shape: 'rows',
+      table: 'openSales',
       span: 2,
     },
     {
@@ -977,7 +980,7 @@ export const PROCUREMENT_OFFICER: DashboardSpec = {
         { label: 'Active products', icon: Package, tone: 'amber', metric: 'productsActive' },
         { label: 'Brands', icon: Tags, tone: 'violet', metric: 'brands' },
         { label: 'Open requisitions', icon: ClipboardList, tone: 'teal', awaiting: 'Procurement' },
-        { label: 'Purchase orders', icon: FileText, tone: 'blue', awaiting: 'Procurement' },
+        { label: 'Purchase orders', icon: FileText, tone: 'blue', metric: 'purchaseOrders' },
       ],
     },
     {
@@ -986,9 +989,9 @@ export const PROCUREMENT_OFFICER: DashboardSpec = {
       subtitle: 'Purchasing, receiving and payment stay with different people.',
       steps: [
         { label: 'Requisition', detail: 'A department asks for goods.', awaiting: 'Procurement' },
-        { label: 'Approval', detail: 'Management approves the purchase.', awaiting: 'Procurement' },
-        { label: 'Purchase order', detail: 'An official order goes to the supplier.', awaiting: 'Procurement' },
-        { label: 'Goods receipt', detail: 'The warehouse verifies what arrived.', awaiting: 'Procurement' },
+        { label: 'Approval', detail: 'Management approves the purchase.', metric: 'purchaseOrdersAwaitingApproval' },
+        { label: 'Purchase order', detail: 'An official order goes to the supplier.', metric: 'purchaseOrders' },
+        { label: 'Goods receipt', detail: 'The warehouse verifies what arrived.', metric: 'purchaseOrdersAwaitingReceipt' },
       ],
       span: 3,
     },
@@ -1007,11 +1010,10 @@ export const PROCUREMENT_OFFICER: DashboardSpec = {
       link: { label: 'Open catalogue', path: '/dashboard/products' },
     },
     {
-      type: 'awaiting',
+      type: 'table',
       title: 'Supplier performance',
-      subtitle: 'Delivery accuracy and lead times.',
-      module: 'Procurement',
-      shape: 'rows',
+      subtitle: 'Units received against units ordered.',
+      table: 'supplierPerformance',
     },
     {
       type: 'checklist',

@@ -17,6 +17,8 @@ export interface KpiSpec {
   // Names the module that will supply this number. Shown when the
   // metric is not available yet.
   awaiting?: string
+  // Shows the value as naira. Defaults to a plain number.
+  format?: 'naira'
 }
 
 export type TableKind =
@@ -25,6 +27,13 @@ export type TableKind =
   | 'transfers'
   | 'staff'
   | 'stockByProduct'
+  | 'openSales'
+  | 'recentSales'
+  | 'unitCodes'
+  | 'purchaseOrders'
+  | 'unmatchedPayments'
+  | 'supplierPerformance'
+  | 'customers'
 
 export interface LinkSpec {
   label: string
@@ -42,6 +51,8 @@ export type Widget =
       bars: BarMetric
       tone?: Tone
       empty?: string
+      // Shows each value as naira. Defaults to a plain number.
+      format?: 'naira'
     }
   | {
       type: 'ring'

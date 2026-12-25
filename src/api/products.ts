@@ -1,5 +1,6 @@
 
 import api from './client'
+import { requestConfig, toRequestBody } from './formData'
 
 export type ProductStatus = 'ACTIVE' | 'INACTIVE' | 'DISCONTINUED'
 export type ProductUnitCode = 'CARTON' | 'BAG'
@@ -12,6 +13,7 @@ export interface Brand {
   name: string
   description: string
   is_active: boolean
+  logo?: string | null
   created_by: number | null
   created_at: string
   updated_at: string
@@ -22,6 +24,8 @@ export interface BrandPayload {
   name: string
   description?: string
   is_active?: boolean
+  /** Only set when a new logo is chosen. */
+  logo?: File
 }
 
 // ─── Product Category ───────────────────────────────────
@@ -67,6 +71,7 @@ export interface Product {
   name: string
   wholesale_price: string | null;
   retail_price: string | null;
+  image?: string | null;
   description: string
   category: number | null
   category_name?: string | null
@@ -90,6 +95,8 @@ export interface ProductPayload {
   status: ProductStatus
   wholesale_price: number;
 retail_price: number;
+  /** Only set when a new product image is chosen. */
+  image?: File
 }
 
 // ─── API Response Handling ──────────────────────────────
@@ -129,9 +136,11 @@ export async function getBrand(id: number): Promise<Brand> {
 export async function createBrand(
   payload: BrandPayload,
 ): Promise<Brand> {
+  const body = toRequestBody(payload)
   const response = await api.post<Brand>(
     'products/brands/',
-    payload,
+    body,
+    requestConfig(body),
   )
 
   return response.data
@@ -141,9 +150,11 @@ export async function updateBrand(
   id: number,
   payload: Partial<BrandPayload>,
 ): Promise<Brand> {
+  const body = toRequestBody(payload)
   const response = await api.patch<Brand>(
     `products/brands/${id}/`,
-    payload,
+    body,
+    requestConfig(body),
   )
 
   return response.data
@@ -168,9 +179,11 @@ export async function getProducts(
 export async function createProduct(
   payload: ProductPayload,
 ): Promise<Product> {
+  const body = toRequestBody(payload)
   const response = await api.post<Product>(
     'products/',
-    payload,
+    body,
+    requestConfig(body),
   )
 
   return response.data
@@ -180,9 +193,11 @@ export async function updateProduct(
   id: string,
   payload: Partial<ProductPayload>,
 ): Promise<Product> {
+  const body = toRequestBody(payload)
   const response = await api.patch<Product>(
     `products/${id}/`,
-    payload,
+    body,
+    requestConfig(body),
   )
 
   return response.data
