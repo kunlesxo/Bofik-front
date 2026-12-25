@@ -1,3 +1,4 @@
+import ConfirmPayment from '../components/ConfirmPayment'
 import { useEffect, useState, type FormEvent } from 'react'
 import { ShoppingCart, Plus, Loader2, CheckCircle2, Trash2 } from 'lucide-react'
 import { openCart, addCartLine, removeCartLine, checkoutCart, getUnitCodes, type Cart, type UnitCode } from '../api/unitcodes'
@@ -13,6 +14,7 @@ export default function SalesTerminalPage() {
   const [busy, setBusy] = useState(false)
   const [search, setSearch] = useState('')
   const [channel, setChannel] = useState('WALK_IN')
+  const [paidRef, setPaidRef] = useState('')
   const [done, setDone] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -94,7 +96,7 @@ export default function SalesTerminalPage() {
     setBusy(true)
     setError(null)
     try {
-      await checkoutCart(cart.id)
+      setPaidRef((await checkoutCart(cart.id)).reference)
       setDone(`Sale to ${cart.customer_name} completed: ₦${Number(cart.total_amount).toLocaleString()}`)
       setCart(null)
       setCustomerName('')
@@ -118,6 +120,7 @@ export default function SalesTerminalPage() {
           <div className="mx-auto w-12 h-12 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-4"><ShoppingCart size={24} /></div>
           <h2 className="text-xl font-bold text-slate-900">New Sale</h2>
           <p className="text-sm text-slate-500 mt-1">{done || 'Enter the customer name to start.'}</p>
+          {paidRef && <ConfirmPayment key={paidRef} reference={paidRef} />}
         </div>
         <form onSubmit={handleStartCart} className="space-y-4">
           <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Customer name" className="w-full h-11 px-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 outline-none" />

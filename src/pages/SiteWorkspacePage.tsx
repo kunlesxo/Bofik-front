@@ -1,3 +1,4 @@
+import ConfirmPayment from '../components/ConfirmPayment'
 import { useEffect, useMemo, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { Link } from 'react-router-dom'
@@ -281,6 +282,7 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
       {placed && tab === 'sell' && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-[13px] text-emerald-800">
           <p className="font-semibold">Order {placed.reference} placed for {naira(placed.total_amount)}.</p>
+          <ConfirmPayment key={placed.reference} reference={placed.reference} />
           {placed.virtual_account
             ? <p className="mt-2">Customer pays into <span className="font-semibold">{placed.virtual_account.account_number}</span> ({placed.virtual_account.bank_name}). Goods are released once payment is confirmed.</p>
             : <p className="mt-2">No bank account issued yet. Finance will check this order.</p>}

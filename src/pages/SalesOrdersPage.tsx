@@ -1,3 +1,4 @@
+import ConfirmPayment from '../components/ConfirmPayment'
 import { useEffect, useMemo, useState } from 'react'
 import { isAxiosError } from 'axios'
 
@@ -192,7 +193,12 @@ export default function SalesOrdersPage() {
     },
     { header: 'Items', cell: (o) => o.lines.map((l) => `${l.quantity} × ${l.unit_code}`).join(', ') },
     { header: 'Total', cell: (o) => naira(o.total_amount) },
-    { header: 'Payment', cell: (o) => <Badge tone={PAYMENT_TONE[o.payment_status]}>{PAYMENT_LABEL[o.payment_status]}</Badge> },
+    { header: 'Payment', cell: (o) => (
+      <>
+        <Badge tone={PAYMENT_TONE[o.payment_status]}>{PAYMENT_LABEL[o.payment_status]}</Badge>
+        {!isStock && o.status === 'PENDING' && o.payment_status !== 'PAID' && <ConfirmPayment reference={o.reference} />}
+      </>
+    ) },
     { header: 'Status', cell: (o) => <Badge tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status]}</Badge> },
     {
       header: '',
@@ -243,6 +249,7 @@ export default function SalesOrdersPage() {
       {placed && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-[13px] text-emerald-800">
           <p className="font-semibold">Order {placed.reference} placed for {naira(placed.total_amount)}.</p>
+          <ConfirmPayment key={placed.reference} reference={placed.reference} />
           {placed.virtual_account ? (
             <p className="mt-2">
               Ask the customer to pay into <span className="font-semibold">{placed.virtual_account.account_number}</span> ({placed.virtual_account.bank_name}).
