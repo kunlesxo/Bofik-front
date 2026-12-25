@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useState,
   type CSSProperties,
   type ReactNode,
@@ -119,6 +120,32 @@ interface StatCardProps {
   loading?: boolean
   format?: (value: number) => string
   index?: number
+  // Real values, oldest first. The wave is drawn from them. Without them it is decoration only.
+  trend?: number[]
+}
+
+const WAVE_W = 240
+const WAVE_H = 56
+const DECORATIVE_WAVE = 'M0 38 C30 18 60 18 90 34 S150 50 180 30 S220 14 240 26'
+
+// One smooth line through the points: a cubic curve between each pair.
+function wavePath(values: number[]): string {
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  const span = max - min || 1
+  const points = values.map((value, i) => ({
+    x: (i / (values.length - 1)) * WAVE_W,
+    y: WAVE_H - 6 - ((value - min) / span) * (WAVE_H - 12),
+  }))
+
+  let d = `M${points[0].x} ${points[0].y}`
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1]
+    const cur = points[i]
+    const mid = (prev.x + cur.x) / 2
+    d += ` C${mid} ${prev.y} ${mid} ${cur.y} ${cur.x} ${cur.y}`
+  }
+  return d
 }
 
 export function StatCard({
@@ -131,13 +158,17 @@ export function StatCard({
   loading,
   format,
   index = 0,
+  trend,
 }: StatCardProps) {
   const style = TONES[tone]
+  const gradientId = useId()
+  const line = trend && trend.length > 1 ? wavePath(trend) : DECORATIVE_WAVE
+  const area = `${line} L${WAVE_W} ${WAVE_H} L0 ${WAVE_H} Z`
 
   return (
     <div
       style={stagger(index)}
-      className="bf-stat-card bf-rise flex min-h-[104px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+      className="bf-stat-card bf-rise flex min-h-[104px] flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] font-medium text-slate-500">{label}</p>
@@ -164,6 +195,29 @@ export function StatCard({
           {awaiting && value === null ? `Awaiting ${awaiting} module` : hint}
         </p>
       </div>
+
+      <svg
+        aria-hidden="true"
+        viewBox={`0 0 ${WAVE_W} ${WAVE_H}`}
+        preserveAspectRatio="none"
+        className="pointer-events-none mt-3 block h-12 w-full"
+      >
+        <defs>
+          <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor={style.stroke} stopOpacity="0.16" />
+            <stop offset="100%" stopColor={style.stroke} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={area} fill={`url(#${gradientId})`} />
+        <path
+          d={line}
+          fill="none"
+          stroke={style.stroke}
+          strokeWidth="2"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
     </div>
   )
 }
