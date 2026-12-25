@@ -85,3 +85,27 @@ body, .bf-canvas, .bf-workspace-main { background-color: #edf0f4; }
   .bf-stat-card { padding: 10px !important; }
   .bf-sidebar { border-radius: 0 22px 22px 0; }
 }
+
+/* Autofill: keep the browser's yellow block off the inputs. */
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus { transition: background-color 99999s ease 0s; }
+input.bg-transparent:-webkit-autofill { -webkit-text-fill-color: #fff; caret-color: #fff; }
+
+/* Nothing wider than the screen: wide tables scroll inside their own panel. */
+.bf-workspace-main, .bf-workspace-main * { min-width: 0; }
+.bf-workspace-main { overflow-x: clip; }
+.bf-workspace-main .grid:not([class*="grid-cols-"]), .bf-role-dashboard, .bf-role-widget-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .bf-role-widget-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.bf-panel { max-width: 100%; overflow-x: auto; }
+.bf-panel table th, .bf-panel table td { white-space: nowrap; }
+@media (max-width: 640px) { .bf-panel { padding: 12px !important; } .bf-hero p { display: none; } }
+
+/* Loading screen: the logo breathes in and out of the dark. */
+.bf-splash { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: radial-gradient(circle at 50% 42%, #14384d, #050c12 68%); }
+.bf-splash-logo { padding: 8px; border-radius: 50%; background: #fff; animation: bf-cinema 2.4s ease-in-out infinite; }
+.bf-splash-logo img { display: block; width: 96px; height: 96px; }
+.bf-splash p { color: #b8c7d3; font-size: 14px; letter-spacing: .08em; }
+@keyframes bf-cinema {
+  0%, 100% { opacity: .08; transform: scale(.86); filter: blur(5px); box-shadow: 0 0 0 rgb(255 255 255 / 0); }
+  45%, 65% { opacity: 1; transform: scale(1); filter: blur(0); box-shadow: 0 0 60px 8px rgb(255 255 255 / .28); }
+}
+@media (prefers-reduced-motion: reduce) { .bf-splash-logo { animation: none; } }

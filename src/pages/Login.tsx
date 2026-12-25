@@ -89,7 +89,8 @@ export default function Login({ portal }: LoginProps) {
         
         {/* Left Side Branding */}
         <div className="hidden flex-1 flex-col justify-center lg:flex pr-12 max-w-2xl">
-          <h1 className="text-4xl font-bold tracking-[0.2em] text-white">
+          <img src="/bnl.png" alt="BNL" className="h-20 w-20 mb-6 rounded-full bg-white p-1" />
+            <h1 className="text-4xl font-bold tracking-[0.2em] text-white">
             BOFIK
           </h1>
           <div className="mt-16">
@@ -109,6 +110,7 @@ export default function Login({ portal }: LoginProps) {
           
           {/* Mobile Logo */}
           <div className="mb-12 lg:hidden">
+            <img src="/bnl.png" alt="BNL" className="h-14 w-14 mb-4 rounded-full bg-white p-1" />
             <h1 className="text-2xl font-bold tracking-[0.2em] text-white">
               BOFIK
             </h1>

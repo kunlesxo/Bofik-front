@@ -181,7 +181,7 @@ export function StatCard({
 export function Ring({
   percent,
   tone = 'teal',
-  size = 120,
+  size = 96,
   label,
   sublabel,
 }: {
@@ -273,8 +273,28 @@ export function BarRows({
 
   const max = Math.max(...rows.map((row) => row.value), 1)
 
+  // Short labels (days of the week) read best as a compact column chart.
+  if (rows.length <= 8 && rows.every((row) => row.label.length <= 3)) {
+    const total = rows.reduce((sum, row) => sum + row.value, 0)
+    const best = rows.reduce((a, b) => (b.value > a.value ? b : a))
+    return (
+      <div>
+        <p className="text-xl font-semibold text-slate-900">{format(total)}</p>
+        <p className="text-xs text-slate-500">{total > 0 ? `Best day ${best.label}: ${format(best.value)}` : 'No activity in this period'}</p>
+        <div className="mt-3 flex h-28 items-end gap-2">
+          {rows.map((row) => (
+            <div key={row.label} title={`${row.label}: ${format(row.value)}`} className="flex h-full flex-1 flex-col items-center justify-end">
+              <div className={`w-full max-w-9 rounded-t ${TONES[tone].solid}`} style={{ height: `${Math.max(2, (row.value / max) * 82)}%` }} />
+              <span className="mt-1 text-[11px] text-slate-500">{row.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <ul className="space-y-4">
+    <ul className="space-y-2.5">
       {rows.map((row, index) => (
         <li key={row.label} style={stagger(index)} className="bf-fade">
           <div className="mb-1.5 flex items-baseline justify-between gap-3">

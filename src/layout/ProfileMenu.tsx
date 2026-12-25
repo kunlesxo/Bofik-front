@@ -8,10 +8,11 @@ type Person = { id: string; name: string; role: string; photo: string | null }
 const media = (path: string) => new URL(path, new URL(api.defaults.baseURL ?? '/', window.location.origin)).href
 
 function Avatar({ name, photo, size = 'h-10 w-10' }: { name: string; photo: string | null; size?: string }) {
+  const [broken, setBroken] = useState(false)
   return (
     <span className={`relative inline-flex shrink-0 ${size}`}>
-      {photo
-        ? <img src={media(photo)} alt="" className="h-full w-full rounded-full object-cover" />
+      {photo && !broken
+        ? <img src={media(photo)} alt="" className="h-full w-full rounded-full object-cover" onError={() => setBroken(true)} />
         : <span className="flex h-full w-full items-center justify-center rounded-full bg-teal-700 text-sm font-semibold text-white">{name.charAt(0).toUpperCase()}</span>}
       <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-green-500" title="Online" />
     </span>

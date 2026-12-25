@@ -69,13 +69,11 @@ export default function DashboardLayout() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f4f6f8]">
-        <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-slate-200 border-t-teal-700" />
-          <p className="mt-4 text-sm font-medium text-slate-500">
-            Preparing your Bofik workspace...
-          </p>
+      <div className="bf-splash" role="status">
+        <div className="bf-splash-logo">
+          <img src="/bnl.png" alt="BNL" />
         </div>
+        <p>Preparing your Bofik workspace</p>
       </div>
     )
   }
@@ -151,9 +149,7 @@ export default function DashboardLayout() {
       >
         <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-white/[0.08] px-6">
           <div className="flex items-center gap-3">
-            <div className="bf-live-dot flex h-10 w-10 items-center justify-center rounded-xl border border-teal-300/20 bg-teal-400/10 text-sm font-black tracking-tight text-teal-300">
-              B
-            </div>
+            <img src="/bnl.png" alt="BNL" className="h-10 w-10 rounded-full bg-white p-0.5" />
 
             <div>
               <p className="text-[21px] font-extrabold tracking-[0.16em] text-white">
