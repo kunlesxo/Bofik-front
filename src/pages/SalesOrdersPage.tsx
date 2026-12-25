@@ -1,3 +1,4 @@
+import DailySheet from '../components/DailySheet'
 import ConfirmPayment from '../components/ConfirmPayment'
 import { useEffect, useMemo, useState } from 'react'
 import { isAxiosError } from 'axios'
@@ -46,6 +47,7 @@ function naira(value: string | number): string {
 export default function SalesOrdersPage() {
   const [role, setRole] = useState('')
   const [orders, setOrders] = useState<SalesOrder[]>([])
+  const [find, setFind] = useState('')
   const [locations, setLocations] = useState<OrganizationalLocation[]>([])
   const [branchId, setBranchId] = useState('')
   const [customer, setCustomer] = useState('')
@@ -196,6 +198,7 @@ export default function SalesOrdersPage() {
     { header: 'Payment', cell: (o) => (
       <>
         <Badge tone={PAYMENT_TONE[o.payment_status]}>{PAYMENT_LABEL[o.payment_status]}</Badge>
+        {o.status !== 'CANCELLED' && <a href={`/receipt/${o.reference}`} className="ml-2 text-xs font-semibold text-teal-700 underline">Receipt</a>}
         {!isStock && o.status === 'PENDING' && o.payment_status !== 'PAID' && <ConfirmPayment reference={o.reference} />}
       </>
     ) },
@@ -264,7 +267,13 @@ export default function SalesOrdersPage() {
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
         <Panel title="Orders" subtitle={isStock ? 'Release goods once payment is verified' : 'Orders you have placed at your branches'}>
           {loading ? <EmptyNote text="Loading orders…" /> : (
-            <DataTable columns={orderColumns} rows={orders} rowKey={(o) => o.reference} empty="No orders yet." />
+            <>
+            <div className="mb-3 flex flex-wrap gap-2">
+              <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Reference code or customer" aria-label="Find an order" className="form-input !w-64" />
+              <DailySheet orders={orders} />
+            </div>
+            <DataTable columns={orderColumns} rows={orders.filter((o) => `${o.reference} ${o.customer_name}`.toLowerCase().includes(find.trim().toLowerCase()))} rowKey={(o) => o.reference} empty="No matching orders." />
+            </>
           )}
         </Panel>
 

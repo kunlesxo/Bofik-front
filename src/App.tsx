@@ -1,3 +1,4 @@
+import ReceiptPage from './pages/ReceiptPage'
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 
 import Login from './pages/Login'
@@ -145,6 +146,8 @@ export default function App() {
 
           {/* Full record for one unit code */}
           <Route path="/dashboard/unit-codes/:id" element={<UnitCodeRecordPage />} />
+
+          <Route path="/receipt/:reference" element={<ReceiptPage />} />
 
           {/* Sales orders against unit codes */}
           <Route

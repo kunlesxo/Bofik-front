@@ -25,6 +25,7 @@ export default function ConfirmPayment({ reference }: { reference: string }) {
     return (
       <p role="status" className="text-sm font-semibold text-emerald-700">
         Payment confirmed for {reference}.{' '}
+        <a href={`/receipt/${reference}`} className="mr-3 underline">Print receipt</a>
         <button type="button" onClick={() => window.location.reload()} className="underline">Refresh list</button>
       </p>
     )

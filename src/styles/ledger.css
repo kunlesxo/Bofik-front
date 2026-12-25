@@ -109,3 +109,6 @@ input.bg-transparent:-webkit-autofill { -webkit-text-fill-color: #fff; caret-col
   45%, 65% { opacity: 1; transform: scale(1); filter: blur(0); box-shadow: 0 0 60px 8px rgb(255 255 255 / .28); }
 }
 @media (prefers-reduced-motion: reduce) { .bf-splash-logo { animation: none; } }
+
+@media print { body { background: #fff !important; } @page { margin: 8mm; } }
+@media print { .bf-sidebar, .bf-topbar { display: none !important; } [class*="pl-[232px]"] { padding-left: 0 !important; } .bf-workspace-main { padding: 0 !important; overflow: visible; } }
