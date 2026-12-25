@@ -15,6 +15,9 @@ const cache = new Map<
   { at: number; promise: Promise<unknown> }
 >()
 
+// Last answer per source, so a screen can paint at once and refresh behind.
+const ready = new Map<SourceKey, unknown>()
+
 // One request per source per 20 seconds, however many widgets ask.
 function load<K extends SourceKey>(key: K): Promise<SourceData[K]> {
   const hit = cache.get(key)
@@ -28,7 +31,7 @@ function load<K extends SourceKey>(key: K): Promise<SourceData[K]> {
   cache.set(key, { at: Date.now(), promise })
 
   // A failed request must not be cached.
-  promise.catch(() => {
+  promise.then((data) => ready.set(key, data)).catch(() => {
     if (cache.get(key)?.promise === promise) cache.delete(key)
   })
 
@@ -37,6 +40,15 @@ function load<K extends SourceKey>(key: K): Promise<SourceData[K]> {
 
 export function refreshSources() {
   cache.clear()
+  ready.clear()
+}
+
+// Fetch together, and never hold the person at the door longer than `waitMs`.
+export function preloadSources(keys: SourceKey[], waitMs = 4000) {
+  return Promise.race([
+    Promise.allSettled(keys.map((key) => load(key))),
+    new Promise((resolve) => setTimeout(resolve, waitMs)),
+  ])
 }
 
 export function useSources(keys: SourceKey[]): Snapshot {
@@ -48,7 +60,14 @@ export function useSources(keys: SourceKey[]): Snapshot {
     [keyString],
   )
 
-  const [state, setState] = useState<Snapshot>({})
+  const [state, setState] = useState<Snapshot>(() =>
+    Object.fromEntries(
+      keyString
+        .split(',')
+        .filter((key) => ready.has(key as SourceKey))
+        .map((key) => [key, { status: 'ready', data: ready.get(key as SourceKey) }]),
+    ) as Snapshot,
+  )
 
   useEffect(() => {
     if (injected) return

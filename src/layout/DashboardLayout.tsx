@@ -1,3 +1,4 @@
+import { preloadSources, refreshSources } from '../data/useSources'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -34,6 +35,11 @@ export default function DashboardLayout() {
         setError('')
 
         const result = await getMyStaffProfile()
+
+        // Never show one person's figures to the next one who signs in.
+        refreshSources()
+        // A role that may not read a source gets an instant refusal, not a wait.
+        await preloadSources(['locations', 'products', 'balances', 'salesOrders', 'dailySales', 'notifications'])
 
         if (active) setProfile(result)
       } catch (err) {
