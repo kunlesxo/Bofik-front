@@ -151,7 +151,7 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
     setBusy(true)
     setError(null)
     try {
-      setCart(await addCartLine(cart.id, code.id, quantity))
+      setCart(await addCartLine(cart.id, code.product.id, quantity))
       setWanted({ ...wanted, [code.id]: '' })
     } catch (err) {
       setError(errorText(err))
@@ -166,7 +166,7 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
     if (!code) return
     setBusy(true)
     try {
-      setCart(await removeCartLine(cart.id, code.id))
+      setCart(await removeCartLine(cart.id, code.product.id))
     } catch (err) {
       setError(errorText(err))
     } finally {
