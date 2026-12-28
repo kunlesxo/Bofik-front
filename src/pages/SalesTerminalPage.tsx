@@ -80,8 +80,9 @@ export default function SalesTerminalPage() {
   const customerLocked = lineCount > 0 && !order
 
   const query = search.trim().toLowerCase()
-  const visibleProducts = products.filter(
-    (p) => p.product.name.toLowerCase().includes(query) || p.code.toLowerCase().includes(query),
+  // Matches the product name, its pack size (the variety) or the unit code.
+  const visibleProducts = products.filter((p) =>
+    [p.product.name, p.product.pack_size ?? '', p.code].some((text) => text.toLowerCase().includes(query)),
   )
   const accountQuery = customerQuery.trim().toLowerCase()
   const matchingAccounts = (customers ?? [])
@@ -248,9 +249,10 @@ export default function SalesTerminalPage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search products or unit codes"
+              placeholder="Search products, sizes or unit codes"
               aria-label="Search products"
-              className="form-input pl-9"
+              className="form-input"
+              style={{ paddingLeft: '2.25rem' }}
             />
           </div>
           {products.length === 0 ? (
@@ -424,7 +426,7 @@ function ProductCard({ product, disabled, onAdd }: { product: UnitCode; disabled
       ) : null}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-[14px] font-semibold text-[var(--surface-ink)]">{product.product.name}</p>
+          <p className="break-words text-[14px] font-semibold leading-snug text-[var(--surface-ink)]">{product.product.name}</p>
           <p className="font-mono text-[11px] text-slate-400">{product.code}</p>
           {product.product.pack_size ? <p className="text-[12px] text-slate-500">{product.product.pack_size}</p> : null}
         </div>
@@ -464,7 +466,7 @@ function CartLineRow({
     <li className="py-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[13px] font-semibold text-[var(--surface-ink)]">{line.product}</p>
+          <p className="break-words text-[13px] font-semibold leading-snug text-[var(--surface-ink)]">{line.product}</p>
           <p className="font-mono text-[11px] text-slate-400">{line.unit_code ?? 'Not on sale'}</p>
           {line.pricing_tier && line.unit_price && (
             <span className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold ${TIER_STYLE[line.pricing_tier]}`}>

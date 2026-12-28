@@ -84,6 +84,7 @@ export const ITEMS: Record<string, NavItem> = {
   handovers: item('handovers', 'Activity & handovers', Activity, '/dashboard/handovers'),
   complaints: item('complaints', 'Complaints & cases', MessagesSquare, '/dashboard/complaints'),
   myOrders: item('myOrders', 'My orders', ShoppingCart, '/dashboard/my-orders'),
+  salesTerminal: item('salesTerminal', 'Sales terminal', ShoppingCart, '/dashboard/sales-terminal'),
   myDeliveries: item('myDeliveries', 'My deliveries', Navigation, '/dashboard/my-deliveries'),
   notifications: item('notifications', 'Notifications', Bell, '/dashboard/notifications'),
 }
@@ -172,7 +173,7 @@ export const ROLE_NAV: Record<string, NavGroup[]> = {
     group('UPDATES', ['notifications']),
   ],
   'Sales Officer': [
-    group('MY SALES', ['dashboard', 'overview', 'salesOrders', 'unitCodes', 'myOrders', 'customers', 'priceList']),
+    group('MY SALES', ['dashboard', 'overview', 'salesOrders', 'salesTerminal', 'unitCodes', 'myOrders', 'customers', 'priceList']),
     group('UPDATES', ['notifications']),
   ],
   'Customer Service Manager': [
