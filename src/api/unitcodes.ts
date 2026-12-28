@@ -13,7 +13,7 @@ export interface UnitCodeRef {
 export interface UnitCode {
   id: string
   code: string
-  product: { id: string; name: string }
+  product: { id: string; name: string; pack_size?: string; image_url?: string | null }
   location: { id: string; code: string; name: string }
   unit_of_measure: { id: number; code: string }
   origin: string
@@ -23,6 +23,10 @@ export interface UnitCode {
   quantity_reserved: number
   available_quantity: number
   price: string
+  retail_price: string | null
+  wholesale_price: string | null
+  retail_min_quantity: number
+  wholesale_min_quantity: number
   status: UnitCodeStatus
   received_on: string
   stop_reason: string
@@ -81,6 +85,10 @@ export interface CreateUnitCodePayload {
   quantity: number
 }
 
+export type PricingTier = 'BASE' | 'RETAIL' | 'WHOLESALE'
+
+// One product in the cart. It sells from the unit on sale for that product (unit_code),
+// so unit_code, unit_price and line_total are null when nothing is on sale right now.
 export interface CartLine {
   product_id: string
   product: string
@@ -88,7 +96,7 @@ export interface CartLine {
   unit: string | null
   quantity: number
   available: number
-  pricing_tier: string | null
+  pricing_tier: PricingTier | null
   unit_price: string | null
   line_total: string | null
   problem: string | null
@@ -98,6 +106,7 @@ export interface Cart {
   id: string
   status: 'OPEN' | 'CHECKED_OUT' | 'ABANDONED'
   location: string
+  customer_id: string | null
   customer_name: string
   lines: CartLine[]
   total_amount: string
@@ -111,7 +120,7 @@ export interface SalesOrderPayload {
 
 const BASE = 'unitcodes/'
 
-export async function getUnitCodes(params?: { location?: string; status?: string }): Promise<UnitCode[]> {
+export async function getUnitCodes(params?: { location?: string; status?: string; live?: '1' }): Promise<UnitCode[]> {
   const response = await api.get<UnitCode[]>(`${BASE}codes/`, { params })
   return response.data
 }
@@ -204,20 +213,34 @@ export async function cancelSalesOrder(reference: string, reason: string): Promi
   return response.data
 }
 
-export async function openCart(locationId: string, customerName: string): Promise<Cart> {
-  return (await api.post<Cart>(`${BASE}carts/`, { location_id: locationId, customer_name: customerName })).data
+// A registered customer passes customerId; a walk-in passes only the name.
+export async function openCart(locationId: string, customerName: string, customerId?: string): Promise<Cart> {
+  return (
+    await api.post<Cart>(`${BASE}carts/`, {
+      location_id: locationId,
+      customer_name: customerName,
+      customer_id: customerId ?? null,
+    })
+  ).data
 }
 
 export async function getCart(id: string): Promise<Cart> {
   return (await api.get<Cart>(`${BASE}carts/${id}/`)).data
 }
 
+// Sets the quantity of a product in the cart. Adding again replaces the quantity.
 export async function addCartLine(id: string, productId: string, quantity: number): Promise<Cart> {
   return (await api.post<Cart>(`${BASE}carts/${id}/lines/`, { product_id: productId, quantity })).data
 }
 
 export async function removeCartLine(id: string, productId: string): Promise<Cart> {
   return (await api.post<Cart>(`${BASE}carts/${id}/remove/`, { product_id: productId })).data
+}
+
+// The printable receipt (PDF) for a sales order. Opened in a new tab by the caller.
+export async function getSalesOrderReceipt(reference: string): Promise<Blob> {
+  const response = await api.get<Blob>(`${BASE}sales-orders/${reference}/receipt/`, { responseType: 'blob' })
+  return response.data
 }
 
 export async function checkoutCart(id: string): Promise<SalesOrder> {

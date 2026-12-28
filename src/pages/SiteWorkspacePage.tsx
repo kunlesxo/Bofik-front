@@ -307,14 +307,12 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
                   <div key={line.product_id} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-[12px]">
                     <div>
                       <p className="font-semibold text-slate-800">{line.product}</p>
-                      {line.problem ? (
-                        <p className="text-[11px] text-rose-600">{line.problem}</p>
-                      ) : (
-                        <p className="text-[11px] text-slate-400">{line.quantity} × {naira(line.unit_price ?? 0)}</p>
-                      )}
+                      <p className="text-[11px] text-slate-400">
+                        {line.problem ?? `${line.quantity} × ${line.unit_price ? naira(line.unit_price) : '—'}`}
+                      </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-semibold">{line.line_total == null ? '—' : naira(line.line_total)}</span>
+                      <span className="font-semibold">{line.line_total ? naira(line.line_total) : '—'}</span>
                       <button type="button" onClick={() => dropFromBill(line.product_id)} className="text-[11px] text-rose-600 hover:underline">Remove</button>
                     </div>
                   </div>

@@ -265,14 +265,10 @@ export default function SalesOrdersPage() {
             <div key={line.product_id} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-[12px]">
               <div className="min-w-0">
                 <p className="truncate font-semibold text-slate-800">{line.product}</p>
-                {line.problem ? (
-                  <p className="text-[11px] text-rose-600">{line.problem}</p>
-                ) : (
-                  <p className="text-[11px] text-slate-400">{line.quantity} {line.unit?.toLowerCase()} × {naira(line.unit_price ?? 0)} · {line.unit_code}</p>
-                )}
+                <p className="text-[11px] text-slate-400">{line.quantity} × {naira(line.unit_price ?? 0)} · {line.unit_code ?? 'no live unit'}</p>
               </div>
               <div className="flex shrink-0 items-center gap-3">
-                <span className="font-semibold">{line.line_total == null ? '—' : naira(line.line_total)}</span>
+                <span className="font-semibold">{naira(line.line_total ?? 0)}</span>
                 <button type="button" onClick={() => removeFromCart(line.product_id)} className="text-[11px] text-rose-600 hover:underline">Remove</button>
               </div>
             </div>
