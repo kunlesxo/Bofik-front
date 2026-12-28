@@ -49,7 +49,11 @@ function errorText(error: unknown): string {
 }
 
 function naira(value: string | number): string {
-  return `₦${Number(value).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  const amount = Number(value)
+  return `₦${amount.toLocaleString('en-NG', {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`
 }
 
 function customerLabel(c: CustomerSummary): string {
@@ -78,6 +82,10 @@ export default function SalesTerminalPage() {
   const total = Number(cart?.total_amount ?? 0)
   const hasProblem = cart?.lines.some((line) => line.problem) ?? false
   const customerLocked = lineCount > 0 && !order
+  const saleOpen = cart !== null && !order
+  const cartCustomer = cart
+    ? cart.customer_name || (chosenAccount ? customerLabel(chosenAccount) : 'Customer account')
+    : ''
 
   const query = search.trim().toLowerCase()
   const visibleProducts = products.filter(
@@ -226,15 +234,20 @@ export default function SalesTerminalPage() {
     )
   }
 
-  const saleOpen = cart !== null && !order
-  const customerName = cart?.customer_name ?? chosenAccount?.email ?? ''
+  const statusLine = order
+    ? `Order ${order.reference} placed for ${naira(order.total_amount)}.`
+    : !cart
+      ? 'Choose a customer to start the sale.'
+      : lineCount === 0
+        ? 'Add products from the cards to build the cart.'
+        : `${itemCount} item${itemCount === 1 ? '' : 's'} ready. Stock is checked as each item is added.`
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Sales"
         title="New sale"
-        subtitle="Choose a customer, add products from the cards, then complete the sale to issue a bank account."
+        subtitle="Add products from the cards, choose the customer, then complete the sale to issue a bank account."
       />
 
       {error && (
@@ -250,7 +263,8 @@ export default function SalesTerminalPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search products or unit codes"
               aria-label="Search products"
-              className="form-input pl-9"
+              className="form-input"
+              style={{ paddingLeft: '2.25rem' }}
             />
           </div>
           {products.length === 0 ? (
@@ -258,7 +272,7 @@ export default function SalesTerminalPage() {
           ) : visibleProducts.length === 0 ? (
             <EmptyNote text="No product matches that search." />
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {visibleProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -271,145 +285,173 @@ export default function SalesTerminalPage() {
           )}
         </Panel>
 
-        <aside className="space-y-6 xl:sticky xl:top-6 xl:self-start">
-          <Panel title="Customer" subtitle={customerName ? `Selling to ${customerName}` : 'Choose who is buying'}>
-            <div className="mb-4 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                disabled={customerLocked}
-                onClick={() => setCustomerMode('account')}
-                className={customerMode === 'account' ? PRIMARY : SECONDARY}
-              >
-                Customer account
-              </button>
-              <button
-                type="button"
-                disabled={customerLocked}
-                onClick={() => setCustomerMode('walk-in')}
-                className={customerMode === 'walk-in' ? PRIMARY : SECONDARY}
-              >
-                Walk-in
-              </button>
-            </div>
-
-            {customerMode === 'walk-in' ? (
-              <form onSubmit={startWalkIn} className="flex gap-2">
-                <input
-                  required
-                  value={walkInName}
-                  onChange={(e) => setWalkInName(e.target.value)}
-                  placeholder="Customer name"
-                  aria-label="Walk-in customer name"
-                  disabled={customerLocked}
-                  className="form-input"
-                />
-                <button type="submit" disabled={busy || customerLocked || !walkInName.trim()} className={SECONDARY}>
-                  Start
-                </button>
-              </form>
-            ) : (
-              <div className="space-y-2">
-                <input
-                  value={customerQuery}
-                  onChange={(e) => setCustomerQuery(e.target.value)}
-                  placeholder="Search by name, email or phone"
-                  aria-label="Search customer accounts"
-                  disabled={customerLocked}
-                  className="form-input"
-                />
-                {customers === null ? (
-                  <p className="text-[12px] text-slate-400">Loading customers…</p>
-                ) : matchingAccounts.length === 0 ? (
-                  <EmptyNote text="No customer account matches." />
-                ) : (
-                  matchingAccounts.map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      disabled={busy || customerLocked}
-                      onClick={() => chooseAccount(c)}
-                      className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[13px] ${
-                        chosenAccount?.id === c.id ? 'border-[var(--surface-primary)] bg-[var(--surface-soft)]' : 'border-slate-200 bg-white hover:bg-slate-50'
-                      }`}
-                    >
-                      <span className="font-semibold text-[var(--surface-ink)]">{customerLabel(c)}</span>
-                      <span className="text-[11px] text-slate-400">{c.email}</span>
-                    </button>
-                  ))
-                )}
-              </div>
-            )}
-          </Panel>
-
-          <Panel title="Current cart" subtitle={cart ? `${cart.location} · ${itemCount} item${itemCount === 1 ? '' : 's'}` : 'Start a sale to add products'}>
-            {order ? (
-              <div className="space-y-4 text-[13px] text-slate-700">
-                <p>
-                  Order <span className="font-semibold text-[var(--surface-ink)]">{order.reference}</span> placed for{' '}
-                  <span className="font-semibold text-[var(--surface-ink)]">{naira(order.total_amount)}</span>.
-                </p>
-                {order.virtual_account ? (
-                  <BankAccountCard
-                    accountNumber={order.virtual_account.account_number}
-                    bankName={order.virtual_account.bank_name}
-                  />
-                ) : (
-                  <p className="text-[12px] text-amber-700">No bank account has been issued yet. Finance must check this order.</p>
-                )}
+        <aside className="xl:sticky xl:top-6 xl:self-start">
+          <Panel
+            title="Current cart"
+            subtitle={cart ? `${cart.location} · ${itemCount} item${itemCount === 1 ? '' : 's'}` : 'Start a sale to add products'}
+          >
+            <div className="space-y-4">
+              <section aria-label="Customer" className="space-y-3 border-b border-slate-100 pb-4">
                 <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={printReceipt} className={`${SECONDARY} flex items-center justify-center gap-2`}>
-                    <Printer size={15} /> Print receipt
+                  <button
+                    type="button"
+                    disabled={customerLocked}
+                    onClick={() => setCustomerMode('account')}
+                    className={customerMode === 'account' ? PRIMARY : SECONDARY}
+                  >
+                    Customer account
                   </button>
-                  <button type="button" onClick={startNewSale} className={PRIMARY}>
+                  <button
+                    type="button"
+                    disabled={customerLocked}
+                    onClick={() => setCustomerMode('walk-in')}
+                    className={customerMode === 'walk-in' ? PRIMARY : SECONDARY}
+                  >
+                    Walk-in
+                  </button>
+                </div>
+
+                {customerMode === 'walk-in' ? (
+                  <form onSubmit={startWalkIn} className="flex gap-2">
+                    <input
+                      required
+                      value={walkInName}
+                      onChange={(e) => setWalkInName(e.target.value)}
+                      placeholder="Customer name"
+                      aria-label="Walk-in customer name"
+                      disabled={customerLocked}
+                      className="form-input"
+                    />
+                    <button type="submit" disabled={busy || customerLocked || !walkInName.trim()} className={SECONDARY}>
+                      Start
+                    </button>
+                  </form>
+                ) : (
+                  <div className="space-y-2">
+                    <input
+                      value={customerQuery}
+                      onChange={(e) => setCustomerQuery(e.target.value)}
+                      placeholder="Search by name, email or phone"
+                      aria-label="Search customer accounts"
+                      disabled={customerLocked}
+                      className="form-input"
+                    />
+                    {customers === null ? (
+                      <p className="text-[12px] text-slate-400">Loading customers…</p>
+                    ) : matchingAccounts.length === 0 ? (
+                      <EmptyNote text="No customer account matches." />
+                    ) : (
+                      matchingAccounts.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          disabled={busy || customerLocked}
+                          onClick={() => chooseAccount(c)}
+                          className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-[13px] ${
+                            chosenAccount?.id === c.id
+                              ? 'border-[var(--surface-primary)] bg-[var(--surface-soft)]'
+                              : 'border-slate-200 bg-white hover:bg-slate-50'
+                          }`}
+                        >
+                          <span className="font-semibold text-[var(--surface-ink)]">{customerLabel(c)}</span>
+                          <span className="text-[11px] text-slate-400">{c.email}</span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+
+                {cart && (
+                  <div className="flex items-center justify-between gap-3 rounded-lg bg-[var(--surface-soft)] px-3 py-2 text-[13px]">
+                    <span className="font-semibold text-[var(--surface-ink)]">{cartCustomer}</span>
+                    <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                      {cart.customer_id ? 'Account' : 'Walk-in'}
+                    </span>
+                  </div>
+                )}
+              </section>
+
+              {order ? (
+                <div className="space-y-4 text-[13px] text-slate-700">
+                  <p>
+                    Order <span className="font-semibold text-[var(--surface-ink)]">{order.reference}</span> placed for{' '}
+                    <span className="font-semibold text-[var(--surface-ink)]">{naira(order.total_amount)}</span>.
+                  </p>
+                  {order.virtual_account ? (
+                    <BankAccountCard
+                      accountNumber={order.virtual_account.account_number}
+                      bankName={order.virtual_account.bank_name}
+                    />
+                  ) : (
+                    <p className="text-[12px] text-amber-700">No bank account has been issued yet. Finance must check this order.</p>
+                  )}
+                  <button type="button" onClick={startNewSale} className={`${PRIMARY} w-full`}>
                     Start new sale
                   </button>
                 </div>
-              </div>
-            ) : !cart ? (
-              <EmptyNote text="Choose a customer to start the sale." />
-            ) : (
-              <div className="space-y-4">
-                {lineCount === 0 ? (
-                  <EmptyNote text="Add products from the cards on the left." />
-                ) : (
-                  <ul className="divide-y divide-slate-100">
-                    {cart.lines.map((line) => (
-                      <CartLineRow
-                        key={line.product_id}
-                        line={line}
-                        disabled={busy}
-                        onQuantity={(quantity) => setQuantity(line.product_id, quantity)}
-                      />
-                    ))}
-                  </ul>
-                )}
+              ) : !cart ? (
+                <EmptyNote text="Choose a customer to start the sale." />
+              ) : (
+                <div className="space-y-4">
+                  {lineCount === 0 ? (
+                    <EmptyNote text="Add products from the cards on the left." />
+                  ) : (
+                    <ul className="divide-y divide-slate-100">
+                      {cart.lines.map((line) => (
+                        <CartLineRow
+                          key={line.product_id}
+                          line={line}
+                          disabled={busy}
+                          onQuantity={(quantity) => setQuantity(line.product_id, quantity)}
+                        />
+                      ))}
+                    </ul>
+                  )}
 
-                <div className="space-y-2 rounded-lg bg-slate-50 px-4 py-3 text-[13px]">
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Subtotal ({itemCount} item{itemCount === 1 ? '' : 's'})</span>
-                    <span className="font-semibold text-slate-800">{naira(total)}</span>
+                  <div className="space-y-2 rounded-lg bg-slate-50 px-4 py-3 text-[13px]">
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">
+                        Subtotal ({itemCount} item{itemCount === 1 ? '' : 's'})
+                      </span>
+                      <span className="font-semibold text-slate-800">{naira(total)}</span>
+                    </div>
+                    <div className="flex justify-between border-t border-slate-200 pt-2 text-[15px]">
+                      <span className="font-semibold text-[var(--surface-ink)]">Total to pay</span>
+                      <span className="font-bold text-[var(--surface-ink)]">{naira(total)}</span>
+                    </div>
                   </div>
-                  <div className="flex justify-between border-t border-slate-200 pt-2 text-[15px]">
-                    <span className="font-semibold text-[var(--surface-ink)]">Total to pay</span>
-                    <span className="font-bold text-[var(--surface-ink)]">{naira(total)}</span>
-                  </div>
+
+                  <p className="text-[12px] text-slate-500">
+                    Completing the sale issues a bank account. The customer pays into it, and the goods are released once the
+                    bank confirms.
+                  </p>
                 </div>
-
-                <p className="text-[12px] text-slate-500">
-                  Completing the sale issues a bank account. The customer pays into it, and the goods are released once the bank confirms.
-                </p>
-                <button
-                  type="button"
-                  disabled={busy || lineCount === 0 || hasProblem}
-                  onClick={completeSale}
-                  className={`${PRIMARY} w-full py-3`}
-                >
-                  {busy ? 'Completing…' : 'Complete sale'}
-                </button>
-              </div>
-            )}
+              )}
+            </div>
           </Panel>
         </aside>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4">
+        <p className="text-[13px] text-slate-600">{statusLine}</p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={printReceipt}
+            disabled={!order}
+            className={`${SECONDARY} flex items-center gap-2`}
+          >
+            <Printer size={15} /> Print receipt
+          </button>
+          <button
+            type="button"
+            disabled={!cart || busy || lineCount === 0 || hasProblem}
+            onClick={completeSale}
+            className={`${PRIMARY} py-3`}
+          >
+            {busy ? 'Completing…' : 'Complete sale'}
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -417,33 +459,45 @@ export default function SalesTerminalPage() {
 
 function ProductCard({ product, disabled, onAdd }: { product: UnitCode; disabled: boolean; onAdd: () => void }) {
   const soldOut = product.available_quantity <= 0
+  const unit = product.unit_of_measure.code.toLowerCase()
   return (
-    <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4">
-      {product.product.image_url ? (
-        <img src={product.product.image_url} alt="" loading="lazy" className="mb-3 h-24 w-full rounded-lg bg-slate-50 object-contain" />
-      ) : null}
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-[14px] font-semibold text-[var(--surface-ink)]">{product.product.name}</p>
-          <p className="font-mono text-[11px] text-slate-400">{product.code}</p>
-          {product.product.pack_size ? <p className="text-[12px] text-slate-500">{product.product.pack_size}</p> : null}
+    <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4">
+      <div className="flex-1">
+        {product.product.image_url ? (
+          <img
+            src={product.product.image_url}
+            alt=""
+            loading="lazy"
+            className="mb-3 h-24 w-full rounded-lg bg-slate-50 object-contain"
+          />
+        ) : null}
+        <p className="text-[14px] font-semibold text-[var(--surface-ink)]">{product.product.name}</p>
+        <p className="font-mono text-[11px] text-slate-400">{product.code}</p>
+        {product.product.pack_size ? <p className="text-[12px] text-slate-500">{product.product.pack_size}</p> : null}
+        <p className="mt-3 text-lg font-bold text-[var(--surface-ink)]">{naira(product.price)}</p>
+        <p className="text-[12px] text-slate-500">
+          Stock {product.available_quantity}, {unit}
+        </p>
+        <div className="mt-1 space-y-0.5 text-[11px] text-slate-500">
+          {product.retail_price && (
+            <p>
+              Retail {naira(product.retail_price)} at {product.retail_min_quantity}+
+            </p>
+          )}
+          {product.wholesale_price && (
+            <p>
+              Wholesale {naira(product.wholesale_price)} at {product.wholesale_min_quantity}+
+            </p>
+          )}
         </div>
-        <span className="shrink-0 text-[12px] text-slate-500">{product.available_quantity} left</span>
       </div>
-      <p className="mt-3 text-lg font-bold text-[var(--surface-ink)]">{naira(product.price)}</p>
-      <div className="mt-1 space-y-0.5 text-[11px] text-slate-500">
-        {product.retail_price && (
-          <p>
-            Retail {naira(product.retail_price)} from {product.retail_min_quantity}
-          </p>
-        )}
-        {product.wholesale_price && (
-          <p>
-            Wholesale {naira(product.wholesale_price)} from {product.wholesale_min_quantity}
-          </p>
-        )}
-      </div>
-      <button type="button" disabled={disabled || soldOut} onClick={onAdd} className={`${SECONDARY} mt-4 w-full`}>
+      <button
+        type="button"
+        aria-label={`${soldOut ? 'Sold out' : 'Add to cart'}: ${product.product.name}`}
+        disabled={disabled || soldOut}
+        onClick={onAdd}
+        className={`${SECONDARY} mt-4 w-full`}
+      >
         {soldOut ? 'Sold out' : 'Add to cart'}
       </button>
     </div>
@@ -467,7 +521,9 @@ function CartLineRow({
           <p className="truncate text-[13px] font-semibold text-[var(--surface-ink)]">{line.product}</p>
           <p className="font-mono text-[11px] text-slate-400">{line.unit_code ?? 'Not on sale'}</p>
           {line.pricing_tier && line.unit_price && (
-            <span className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold ${TIER_STYLE[line.pricing_tier]}`}>
+            <span
+              className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold ${TIER_STYLE[line.pricing_tier]}`}
+            >
               {TIER_LABEL[line.pricing_tier]} · {naira(line.unit_price)} each
             </span>
           )}
