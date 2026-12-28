@@ -145,7 +145,7 @@ export default function SalesOrdersPage() {
     setBusy(true)
     setError(null)
     try {
-      setCart(await addCartLine(cart.id, code.id, quantity))
+      setCart(await addCartLine(cart.id, code.product.id, quantity))
       setWanted({ ...wanted, [code.id]: '' })
     } catch (err) {
       setError(errorText(err))
@@ -154,13 +154,11 @@ export default function SalesOrdersPage() {
     }
   }
 
-  async function removeFromCart(unitCode: string) {
+  async function removeFromCart(productId: string) {
     if (!cart) return
-    const code = visibleCodes.find((c) => c.code === unitCode)
-    if (!code) return
     setBusy(true)
     try {
-      setCart(await removeCartLine(cart.id, code.id))
+      setCart(await removeCartLine(cart.id, productId))
     } catch (err) {
       setError(errorText(err))
     } finally {
@@ -264,14 +262,18 @@ export default function SalesOrdersPage() {
         <div className="space-y-3">
           {cart.lines.length === 0 && <EmptyNote text="The cart is empty. Add products first." />}
           {cart.lines.map((line) => (
-            <div key={line.unit_code} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-[12px]">
+            <div key={line.product_id} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-[12px]">
               <div className="min-w-0">
                 <p className="truncate font-semibold text-slate-800">{line.product}</p>
-                <p className="text-[11px] text-slate-400">{line.quantity} {line.unit.toLowerCase()} × {naira(line.unit_price)} · {line.unit_code}</p>
+                {line.problem ? (
+                  <p className="text-[11px] text-rose-600">{line.problem}</p>
+                ) : (
+                  <p className="text-[11px] text-slate-400">{line.quantity} {line.unit?.toLowerCase()} × {naira(line.unit_price ?? 0)} · {line.unit_code}</p>
+                )}
               </div>
               <div className="flex shrink-0 items-center gap-3">
-                <span className="font-semibold">{naira(line.line_total)}</span>
-                <button type="button" onClick={() => removeFromCart(line.unit_code)} className="text-[11px] text-rose-600 hover:underline">Remove</button>
+                <span className="font-semibold">{line.line_total == null ? '—' : naira(line.line_total)}</span>
+                <button type="button" onClick={() => removeFromCart(line.product_id)} className="text-[11px] text-rose-600 hover:underline">Remove</button>
               </div>
             </div>
           ))}

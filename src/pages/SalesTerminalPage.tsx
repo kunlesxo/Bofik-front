@@ -100,10 +100,12 @@ export default function SalesTerminalPage() {
   async function handleAddLine(e: FormEvent) {
     e.preventDefault()
     if (!cart || !selectedCode || quantity < 1) return
+    const code = codes.find((c) => c.id === selectedCode)
+    if (!code) return
     setBusy(true)
     setError(null)
     try {
-      setCart(await addCartLine(cart.id, selectedCode, quantity))
+      setCart(await addCartLine(cart.id, code.product.id, quantity))
       setSelectedCode('')
       setQuantity(1)
     } catch (err) {
@@ -113,13 +115,12 @@ export default function SalesTerminalPage() {
     }
   }
 
-  async function handleRemoveLine(unitCode: string) {
-    const code = codes.find((c) => c.code === unitCode)
-    if (!cart || !code) return
+  async function handleRemoveLine(productId: string) {
+    if (!cart) return
     setBusy(true)
     setError(null)
     try {
-      setCart(await removeCartLine(cart.id, code.id))
+      setCart(await removeCartLine(cart.id, productId))
     } catch (err) {
       setError(errorText(err))
     } finally {
@@ -257,11 +258,19 @@ export default function SalesTerminalPage() {
   ]
 
   const cartColumns: Column<CartLine>[] = [
-    { header: 'Code', cell: (l) => <span className="font-mono text-[11px]">{l.unit_code}</span> },
-    { header: 'Product', cell: (l) => l.product },
+    { header: 'Code', cell: (l) => <span className="font-mono text-[11px]">{l.unit_code ?? '—'}</span> },
+    {
+      header: 'Product',
+      cell: (l) => (
+        <>
+          {l.product}
+          {l.problem ? <span className="block text-[11px] text-rose-600">{l.problem}</span> : null}
+        </>
+      ),
+    },
     { header: 'Qty', cell: (l) => l.quantity },
-    { header: 'Price', cell: (l) => naira(l.unit_price) },
-    { header: 'Total', cell: (l) => <span className="font-semibold">{naira(l.line_total)}</span> },
+    { header: 'Price', cell: (l) => (l.unit_price == null ? '—' : naira(l.unit_price)) },
+    { header: 'Total', cell: (l) => <span className="font-semibold">{l.line_total == null ? '—' : naira(l.line_total)}</span> },
     {
       header: '',
       className: 'text-right',
@@ -269,8 +278,8 @@ export default function SalesTerminalPage() {
         editable ? (
           <button
             type="button"
-            onClick={() => handleRemoveLine(l.unit_code)}
-            aria-label={`Remove ${l.unit_code}`}
+            onClick={() => handleRemoveLine(l.product_id)}
+            aria-label={`Remove ${l.product}`}
             className="text-rose-500 hover:text-rose-700"
           >
             <Trash2 size={16} />
@@ -312,7 +321,7 @@ export default function SalesTerminalPage() {
           title={cart ? `Cart for ${cart.customer_name}` : 'Cart'}
           subtitle={cart ? `${cart.location} · ${editable ? 'Add or remove items' : 'Locked for payment'}` : 'Start a sale to add items'}
         >
-          <DataTable columns={cartColumns} rows={cart?.lines ?? []} rowKey={(l) => l.unit_code} empty="Cart is empty." />
+          <DataTable columns={cartColumns} rows={cart?.lines ?? []} rowKey={(l) => l.product_id} empty="Cart is empty." />
           <div className="mt-4 flex items-center justify-between rounded-lg bg-[var(--surface-soft)] px-4 py-3">
             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--surface-accent-strong)]">Total</span>
             <span className="text-xl font-bold text-[var(--surface-ink)]">{naira(cartTotal)}</span>

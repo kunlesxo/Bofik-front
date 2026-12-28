@@ -82,13 +82,16 @@ export interface CreateUnitCodePayload {
 }
 
 export interface CartLine {
-  unit_code: string
+  product_id: string
   product: string
-  unit: string
+  unit_code: string | null
+  unit: string | null
   quantity: number
   available: number
-  unit_price: string
-  line_total: string
+  pricing_tier: string | null
+  unit_price: string | null
+  line_total: string | null
+  problem: string | null
 }
 
 export interface Cart {
@@ -209,12 +212,12 @@ export async function getCart(id: string): Promise<Cart> {
   return (await api.get<Cart>(`${BASE}carts/${id}/`)).data
 }
 
-export async function addCartLine(id: string, unitCodeId: string, quantity: number): Promise<Cart> {
-  return (await api.post<Cart>(`${BASE}carts/${id}/lines/`, { unit_code_id: unitCodeId, quantity })).data
+export async function addCartLine(id: string, productId: string, quantity: number): Promise<Cart> {
+  return (await api.post<Cart>(`${BASE}carts/${id}/lines/`, { product_id: productId, quantity })).data
 }
 
-export async function removeCartLine(id: string, unitCodeId: string): Promise<Cart> {
-  return (await api.post<Cart>(`${BASE}carts/${id}/remove/`, { unit_code_id: unitCodeId })).data
+export async function removeCartLine(id: string, productId: string): Promise<Cart> {
+  return (await api.post<Cart>(`${BASE}carts/${id}/remove/`, { product_id: productId })).data
 }
 
 export async function checkoutCart(id: string): Promise<SalesOrder> {
