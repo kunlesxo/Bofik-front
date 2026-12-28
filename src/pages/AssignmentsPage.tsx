@@ -94,7 +94,15 @@ export default function AssignmentsPage() {
   })
 
   async function reload() {
-    const [list, opts] = await Promise.all([getAssignments(), getAssignmentOptions()])
+    // Approvers without the request permission are refused the form options (403).
+    // They still need the list, so only the request form is left out for them.
+    const [list, opts] = await Promise.all([
+      getAssignments(),
+      getAssignmentOptions().catch((err: unknown) => {
+        if (isAxiosError(err) && err.response?.status === 403) return null
+        throw err
+      }),
+    ])
     setAssignments(list)
     setOptions(opts)
   }
@@ -273,99 +281,101 @@ export default function AssignmentsPage() {
         </Panel>
 
         <div className="space-y-6">
-          <Panel title="Request an assignment" subtitle="A different manager must approve before it takes effect">
-            <form onSubmit={submitRequest} className="space-y-3">
-              <label className="block text-[11px] font-semibold text-slate-500">
-                Staff member
-                <select
-                  className="form-input mt-1"
-                  value={form.staff_id}
-                  onChange={(e) => setForm({ ...form, staff_id: e.target.value })}
-                >
-                  <option value="">Choose staff…</option>
-                  {options?.staff
-                    .filter((s) => s.user_id !== me?.user_id)
-                    .map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.employee_number} · {s.job_title}
-                      </option>
-                    ))}
-                </select>
-              </label>
-
-              <label className="block text-[11px] font-semibold text-slate-500">
-                Location
-                <select
-                  className="form-input mt-1"
-                  value={form.location_id}
-                  onChange={(e) => setForm({ ...form, location_id: e.target.value })}
-                >
-                  <option value="">Choose location…</option>
-                  {options?.locations.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.code} · {l.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <div className="grid grid-cols-2 gap-3">
+          {options && (
+            <Panel title="Request an assignment" subtitle="A different manager must approve before it takes effect">
+              <form onSubmit={submitRequest} className="space-y-3">
                 <label className="block text-[11px] font-semibold text-slate-500">
-                  Type
+                  Staff member
                   <select
                     className="form-input mt-1"
-                    value={form.assignment_type}
-                    onChange={(e) =>
-                      setForm({ ...form, assignment_type: e.target.value as AssignmentType })
-                    }
+                    value={form.staff_id}
+                    onChange={(e) => setForm({ ...form, staff_id: e.target.value })}
                   >
-                    <option value="PRIMARY">Primary (transfer)</option>
-                    <option value="ADDITIONAL">Additional</option>
-                    <option value="TEMPORARY">Temporary</option>
+                    <option value="">Choose staff…</option>
+                    {options?.staff
+                      .filter((s) => s.user_id !== me?.user_id)
+                      .map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.employee_number} · {s.job_title}
+                        </option>
+                      ))}
                   </select>
                 </label>
+
                 <label className="block text-[11px] font-semibold text-slate-500">
-                  Start date
+                  Location
+                  <select
+                    className="form-input mt-1"
+                    value={form.location_id}
+                    onChange={(e) => setForm({ ...form, location_id: e.target.value })}
+                  >
+                    <option value="">Choose location…</option>
+                    {options?.locations.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.code} · {l.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block text-[11px] font-semibold text-slate-500">
+                    Type
+                    <select
+                      className="form-input mt-1"
+                      value={form.assignment_type}
+                      onChange={(e) =>
+                        setForm({ ...form, assignment_type: e.target.value as AssignmentType })
+                      }
+                    >
+                      <option value="PRIMARY">Primary (transfer)</option>
+                      <option value="ADDITIONAL">Additional</option>
+                      <option value="TEMPORARY">Temporary</option>
+                    </select>
+                  </label>
+                  <label className="block text-[11px] font-semibold text-slate-500">
+                    Start date
+                    <input
+                      type="date"
+                      className="form-input mt-1"
+                      min={today()}
+                      value={form.start_date}
+                      onChange={(e) => setForm({ ...form, start_date: e.target.value })}
+                    />
+                  </label>
+                </div>
+
+                <label className="block text-[11px] font-semibold text-slate-500">
+                  End date <span className="font-normal text-slate-400">(optional)</span>
                   <input
                     type="date"
                     className="form-input mt-1"
-                    min={today()}
-                    value={form.start_date}
-                    onChange={(e) => setForm({ ...form, start_date: e.target.value })}
+                    min={form.start_date}
+                    value={form.end_date}
+                    onChange={(e) => setForm({ ...form, end_date: e.target.value })}
                   />
                 </label>
-              </div>
 
-              <label className="block text-[11px] font-semibold text-slate-500">
-                End date <span className="font-normal text-slate-400">(optional)</span>
-                <input
-                  type="date"
-                  className="form-input mt-1"
-                  min={form.start_date}
-                  value={form.end_date}
-                  onChange={(e) => setForm({ ...form, end_date: e.target.value })}
-                />
-              </label>
+                <label className="block text-[11px] font-semibold text-slate-500">
+                  Reason
+                  <textarea
+                    className="form-input mt-1 min-h-[72px]"
+                    value={form.reason}
+                    onChange={(e) => setForm({ ...form, reason: e.target.value })}
+                    placeholder="Why is this change needed?"
+                  />
+                </label>
 
-              <label className="block text-[11px] font-semibold text-slate-500">
-                Reason
-                <textarea
-                  className="form-input mt-1 min-h-[72px]"
-                  value={form.reason}
-                  onChange={(e) => setForm({ ...form, reason: e.target.value })}
-                  placeholder="Why is this change needed?"
-                />
-              </label>
-
-              <button
-                type="submit"
-                disabled={busy}
-                className="w-full rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[var(--surface-primary-hover)] disabled:opacity-60"
-              >
-                Submit for approval
-              </button>
-            </form>
-          </Panel>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="w-full rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[var(--surface-primary-hover)] disabled:opacity-60"
+                >
+                  Submit for approval
+                </button>
+              </form>
+            </Panel>
+          )}
 
           {selected && (
             <Panel
