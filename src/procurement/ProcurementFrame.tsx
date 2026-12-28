@@ -31,6 +31,7 @@ export function useProcurement(): ProcurementData {
 const TABS = [
   { label: 'Orders', path: '/dashboard/purchase-orders' },
   { label: 'Invoices', path: '/dashboard/purchase-orders/invoices' },
+  { label: 'Products', path: '/dashboard/procurement/products' },
   { label: 'Purchases & prices', path: '/dashboard/procurement' },
   { label: 'Suppliers', path: '/dashboard/procurement/suppliers' },
 ]

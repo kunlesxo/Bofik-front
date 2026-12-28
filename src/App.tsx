@@ -27,6 +27,7 @@ import NewOrderPage from './procurement/NewOrderPage'
 import InvoicesPage from './procurement/InvoicesPage'
 import PurchasesPricingPage from './procurement/PurchasesPricingPage'
 import SuppliersPage from './procurement/SuppliersPage'
+import ProductsPage from './procurement/ProductsPage'
 import ModulePage from './pages/ModulePage'
 import OverviewPage from './pages/OverviewPage'
 import SalesTerminalPage from './pages/SalesTerminalPage' // <-- Added Import
@@ -136,6 +137,7 @@ export default function App() {
             <Route path="/dashboard/purchase-orders/invoices" element={<InvoicesPage />} />
             <Route path="/dashboard/purchase-orders/:id" element={<OrderDetailPage />} />
             <Route path="/dashboard/procurement" element={<PurchasesPricingPage />} />
+            <Route path="/dashboard/procurement/products" element={<ProductsPage />} />
             <Route path="/dashboard/procurement/suppliers" element={<SuppliersPage />} />
           </Route>
 

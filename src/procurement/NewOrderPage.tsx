@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { createOrder } from '../api/procurement'
 import { useProcurement } from './ProcurementFrame'
@@ -21,10 +21,28 @@ function isComplete(line: Line): boolean {
 export default function NewOrderPage() {
   const { profile, suppliers, products, units, locations, reload } = useProcurement()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
 
-  const [supplierId, setSupplierId] = useState('')
+  // Opened from the Products tab: start with that product and/or supplier.
+  const presetSupplierId = searchParams.get('supplier')
+  const presetProduct = products.find((product) => product.id === searchParams.get('product'))
+
+  const [supplierId, setSupplierId] = useState(() =>
+    suppliers.some((supplier) => supplier.id === presetSupplierId) && presetSupplierId ? presetSupplierId : '',
+  )
   const [locationId, setLocationId] = useState('')
-  const [lines, setLines] = useState<Line[]>([EMPTY_LINE])
+  const [lines, setLines] = useState<Line[]>(() =>
+    presetProduct
+      ? [
+          {
+            product_id: presetProduct.id,
+            unit_of_measure_id: String(presetProduct.base_unit),
+            quantity: '',
+            unit_price: '',
+          },
+        ]
+      : [EMPTY_LINE],
+  )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
