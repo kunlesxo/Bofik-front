@@ -134,20 +134,33 @@ export default function UnitCodeRecordPage() {
   ]
 
   const transactionColumns: Column<UnitCodeRecord['transactions'][number]>[] = [
-    { header: 'Reference', cell: (t) => <span className="font-mono text-[11px]">{t.reference}</span> },
-    { header: 'Order', cell: (t) => t.order },
+    { header: 'Reference', cell: (t) => <span className="font-mono text-[11px] text-slate-600">{t.reference}</span> },
+    { header: 'Order', cell: (t) => <span className="font-semibold text-slate-800">{t.order}</span> },
     { header: 'Customer', cell: (t) => t.customer },
-    { header: 'Amount', cell: (t) => naira(t.amount) },
+    { header: 'Amount', className: 'text-right', cell: (t) => <span className="font-semibold tabular-nums text-slate-800">{naira(t.amount)}</span> },
     {
       header: 'Confirmed',
       cell: (t) => (
-        <span className="text-[12px] text-slate-600">
-          {t.source === 'dev_confirmation' ? 'Dev code' : 'Bank'}
-          {t.matched_by ? ` · ${t.matched_by}` : ''}
-        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge tone={t.source === 'dev_confirmation' ? 'amber' : 'emerald'}>
+            {t.source === 'dev_confirmation' ? 'Dev code' : 'Bank'}
+          </Badge>
+          {t.matched_by && <span className="text-[11px] text-slate-500">{t.matched_by}</span>}
+        </div>
       ),
     },
-    { header: 'When', cell: (t) => <span className="text-[11px] text-slate-500">{new Date(t.received_at).toLocaleString('en-NG')}</span> },
+    {
+      header: 'When',
+      cell: (t) => {
+        const received = new Date(t.received_at)
+        return (
+          <div className="tabular-nums">
+            <p className="text-[12px] text-slate-700">{received.toLocaleDateString('en-NG')}</p>
+            <p className="text-[11px] text-slate-400">{received.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' })}</p>
+          </div>
+        )
+      },
+    },
   ]
 
   const eventColumns: Column<UnitCodeRecord['events'][number]>[] = [

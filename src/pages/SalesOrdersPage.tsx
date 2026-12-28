@@ -145,7 +145,7 @@ export default function SalesOrdersPage() {
     setBusy(true)
     setError(null)
     try {
-      setCart(await addCartLine(cart.id, code.id, quantity))
+      setCart(await addCartLine(cart.id, code.product.id, quantity))
       setWanted({ ...wanted, [code.id]: '' })
     } catch (err) {
       setError(errorText(err))
@@ -154,13 +154,11 @@ export default function SalesOrdersPage() {
     }
   }
 
-  async function removeFromCart(unitCode: string) {
+  async function removeFromCart(productId: string) {
     if (!cart) return
-    const code = visibleCodes.find((c) => c.code === unitCode)
-    if (!code) return
     setBusy(true)
     try {
-      setCart(await removeCartLine(cart.id, code.id))
+      setCart(await removeCartLine(cart.id, productId))
     } catch (err) {
       setError(errorText(err))
     } finally {
@@ -261,23 +259,34 @@ export default function SalesOrdersPage() {
       title: 'Review and pay',
       summary: placed ? `Order ${placed.reference} · ${naira(placed.total_amount)}` : null,
       body: cart && (
-        <div className="space-y-3">
+        <div className="space-y-4">
+          <div className="flex items-baseline justify-between gap-3 text-[12px] text-slate-500">
+            <span className="min-w-0 truncate">{cart.customer_name} · {cart.location}</span>
+            <span className="shrink-0">{cartCount} product{cartCount === 1 ? '' : 's'}</span>
+          </div>
           {cart.lines.length === 0 && <EmptyNote text="The cart is empty. Add products first." />}
-          {cart.lines.map((line) => (
-            <div key={line.unit_code} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-[12px]">
-              <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-800">{line.product}</p>
-                <p className="text-[11px] text-slate-400">{line.quantity} {line.unit.toLowerCase()} × {naira(line.unit_price)} · {line.unit_code}</p>
-              </div>
-              <div className="flex shrink-0 items-center gap-3">
-                <span className="font-semibold">{naira(line.line_total)}</span>
-                <button type="button" onClick={() => removeFromCart(line.unit_code)} className="text-[11px] text-rose-600 hover:underline">Remove</button>
-              </div>
-            </div>
-          ))}
-          <div className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3 text-[13px]">
-            <span className="text-slate-500">Total</span>
-            <span className="font-semibold text-slate-800">{naira(cartTotal)}</span>
+          {cart.lines.length > 0 && (
+            <ul className="divide-y divide-slate-100 border-y border-slate-100">
+              {cart.lines.map((line) => (
+                <li key={line.product_id} className="flex items-start justify-between gap-4 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-semibold text-[var(--surface-ink)]">{line.product}</p>
+                    <p className="mt-0.5 font-mono text-[11px] text-slate-400">{line.unit_code ?? 'No live unit'}</p>
+                    <p className="mt-0.5 text-[12px] tabular-nums text-slate-500">
+                      {line.quantity} × {naira(line.unit_price ?? 0)}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <span className="text-[13px] font-semibold tabular-nums text-slate-800">{naira(line.line_total ?? 0)}</span>
+                    <button type="button" onClick={() => removeFromCart(line.product_id)} className="text-[11px] font-semibold text-rose-600 hover:underline">Remove</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex items-end justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3">
+            <span className="text-[12px] text-slate-500">Total due</span>
+            <span className="text-[20px] font-semibold tabular-nums tracking-tight text-[var(--surface-ink)]">{naira(cartTotal)}</span>
           </div>
           <button type="button" disabled={busy || cart.lines.length === 0} onClick={checkout}
             className="w-full rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-60">
@@ -294,20 +303,31 @@ export default function SalesOrdersPage() {
       key: 'receipt',
       title: 'Receipt and bank account',
       body: placed && (
-        <div className="space-y-3 text-[13px] text-slate-700">
-          <p>
-            Order <span className="font-semibold text-[var(--surface-ink)]">{placed.reference}</span> placed for{' '}
-            <span className="font-semibold text-[var(--surface-ink)]">{naira(placed.total_amount)}</span>.
-          </p>
+        <div className="space-y-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[12px] text-slate-500">Order reference</p>
+                <p className="mt-0.5 font-mono text-[15px] font-semibold text-[var(--surface-ink)]">{placed.reference}</p>
+              </div>
+              <Badge tone={placed.virtual_account ? 'amber' : 'rose'}>
+                {placed.virtual_account ? 'Awaiting payment' : 'Finance check needed'}
+              </Badge>
+            </div>
+            <div className="mt-4 flex items-end justify-between border-t border-slate-100 pt-4">
+              <span className="text-[12px] text-slate-500">Amount to pay</span>
+              <span className="text-[22px] font-semibold tabular-nums tracking-tight text-[var(--surface-ink)]">{naira(placed.total_amount)}</span>
+            </div>
+          </div>
           {placed.virtual_account ? (
             <>
-              <p className="text-[12px] text-slate-500">
+              <p className="text-[12px] leading-5 text-slate-500">
                 Ask the customer to pay into this account. The goods are released once the bank confirms the payment.
               </p>
               <BankAccountCard accountNumber={placed.virtual_account.account_number} bankName={placed.virtual_account.bank_name} />
             </>
           ) : (
-            <p className="text-[12px] text-amber-700">No bank account has been issued yet. Finance must check this order.</p>
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-[12px] text-amber-700">No bank account has been issued yet. Finance must check this order.</p>
           )}
           <button type="button" onClick={startAnotherSale}
             className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-[var(--surface-ink)] hover:bg-slate-50">

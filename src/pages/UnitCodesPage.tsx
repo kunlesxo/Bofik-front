@@ -1,14 +1,29 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Tags, Search, Loader2, Package, ShieldAlert, RefreshCw, PlusCircle } from 'lucide-react'
+import { Loader2, RefreshCw, Search, ShieldAlert } from 'lucide-react'
 import { getUnitCodes, stopUnitSales, createUnitCode, countInUnitCode, type UnitCode } from '../api/unitcodes'
 import { getPurchases, type Purchase } from '../api/purchases'
+import { getOrders, type PurchaseOrderRecord } from '../api/procurement'
 import { getLocations, type OrganizationalLocation } from '../api/locations'
 import { getMyStaffProfile } from '../api/profile'
+import { naira } from '../procurement/shared'
+import { Badge, DataTable, EmptyNote, PageHeader, Panel, type Column } from '../ui/kit'
+import type { Tone } from '../ui/tones'
+
+// Purchase orders the tech room can act on: approved, then counted in part or in full.
+const RECEIVING_STATUSES = ['APPROVED', 'PARTLY_RECEIVED', 'RECEIVED']
+const ORDER_STATUS_TONE: Record<string, Tone> = { APPROVED: 'blue', PARTLY_RECEIVED: 'amber', RECEIVED: 'emerald' }
+const ORDER_STATUS_LABEL: Record<string, string> = {
+  APPROVED: 'Awaiting goods',
+  PARTLY_RECEIVED: 'Part received',
+  RECEIVED: 'Received',
+}
 
 export default function UnitCodesPage() {
   const [codes, setCodes] = useState<UnitCode[]>([])
   const [purchases, setPurchases] = useState<Purchase[]>([])
+  const [orders, setOrders] = useState<PurchaseOrderRecord[]>([])
+  const [ordersUnavailable, setOrdersUnavailable] = useState(false)
   const [locations, setLocations] = useState<OrganizationalLocation[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -26,9 +41,15 @@ export default function UnitCodesPage() {
       setRole(profile.primary_role)
 
       if (profile.primary_role === 'Technology Room' || profile.primary_role === 'Owner / Director') {
-        const [purchasesData, locationsData] = await Promise.all([getPurchases(), getLocations()])
+        const [purchasesData, locationsData, ordersData] = await Promise.all([
+          getPurchases(),
+          getLocations(),
+          getOrders().catch(() => null),
+        ])
         setPurchases(purchasesData)
         setLocations(locationsData)
+        setOrders(ordersData ?? [])
+        setOrdersUnavailable(ordersData === null)
       }
 
       const filterLoc = profile.primary_role === 'Technology Room' ? undefined : (profile.workplace?.id || undefined)
@@ -103,114 +124,207 @@ export default function UnitCodesPage() {
 
   const eligiblePurchases = purchases.filter(p => p.active_price && p.quantity_unallocated > 0)
   const selectedPurchase = eligiblePurchases.find(p => p.id === createForm.purchase_id)
+  const openOrders = orders.filter(o => RECEIVING_STATUSES.includes(o.status))
 
-  if (loading) return <div className="flex h-64 items-center justify-center"><Loader2 className="animate-spin text-teal-600" size={32} /></div>
+  if (loading) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <Loader2 className="animate-spin text-slate-400" size={28} />
+      </div>
+    )
+  }
 
   const canCreate = role === 'Technology Room' || role === 'Owner / Director'
 
+  const orderColumns: Column<PurchaseOrderRecord>[] = [
+    { header: 'Reference', cell: (o) => <span className="font-mono text-[12px] text-slate-700">{o.reference}</span> },
+    { header: 'Supplier', cell: (o) => o.supplier.name },
+    { header: 'Location', cell: (o) => o.location.code },
+    {
+      header: 'Items',
+      cell: (o) => (
+        <span className="tabular-nums">
+          {o.lines.reduce((sum, l) => sum + l.quantity_received, 0)} of {o.lines.reduce((sum, l) => sum + l.quantity_ordered, 0)} received
+        </span>
+      ),
+    },
+    { header: 'Status', cell: (o) => <Badge tone={ORDER_STATUS_TONE[o.status] ?? 'slate'}>{ORDER_STATUS_LABEL[o.status] ?? o.status}</Badge> },
+    { header: 'Total', className: 'text-right', cell: (o) => <span className="font-semibold tabular-nums text-slate-800">{naira(o.total_amount)}</span> },
+  ]
+
+  const codeColumns: Column<UnitCode>[] = [
+    { header: 'Product', cell: (c) => <span className="font-semibold text-[var(--surface-ink)]">{c.product.name}</span> },
+    { header: 'Location', cell: (c) => c.location.code },
+    { header: 'Price', cell: (c) => naira(c.price) },
+    {
+      header: 'Remaining',
+      className: 'text-right',
+      cell: (c) => <span className="tabular-nums">{c.quantity_remaining} / {c.quantity_received}</span>,
+    },
+    { header: 'Code', cell: (c) => <span className="font-mono text-[12px] text-slate-700">{c.code}</span> },
+    {
+      header: 'Actions',
+      className: 'text-right',
+      cell: (c) => (
+        <div className="flex items-center justify-end gap-3 text-[12px] font-semibold">
+          {!c.receipt_confirmed_at && (
+            <button type="button" onClick={() => handleCountIn(c)} className="text-amber-700 hover:underline">
+              Count in
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => navigate(`/dashboard/sales-terminal?code=${c.code}`)}
+            disabled={!c.receipt_confirmed_at || c.available_quantity === 0 || c.status !== 'OPEN'}
+            className="text-[var(--surface-primary)] hover:underline disabled:opacity-40"
+          >
+            Sell
+          </button>
+          <button
+            type="button"
+            onClick={() => handleStopSales(c.id)}
+            disabled={c.status !== 'OPEN'}
+            className="text-slate-400 hover:text-rose-600 disabled:opacity-30"
+            title="Stop sales"
+            aria-label="Stop sales"
+          >
+            <ShieldAlert size={15} />
+          </button>
+        </div>
+      ),
+    },
+  ]
+
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2"><Tags className="text-teal-600" />Unit Codes</h1>
-          <p className="text-sm text-slate-500 mt-1">Autogenerated codes tracking specific stock batches across branches.</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button onClick={loadData} className="flex items-center gap-2 h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50"><RefreshCw size={16} /> Refresh</button>
-          <div className="relative w-full sm:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-            <input type="text" placeholder="Search product or code..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-300 bg-white text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition" />
+    <div className="space-y-6">
+      <PageHeader
+        title="Unit codes"
+        subtitle="Autogenerated codes that track each stock batch across branches."
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
+              <input
+                type="text"
+                placeholder="Search product or code"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="form-input"
+                style={{ paddingLeft: '2.25rem' }}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={loadData}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <RefreshCw size={14} /> Refresh
+            </button>
           </div>
-        </div>
-      </div>
+        }
+      />
 
-      {error && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700 border border-red-200">{error}</div>}
-      {notice && <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700 border border-emerald-200">{notice}</div>}
+      {error && <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] text-rose-700">{error}</p>}
+      {notice && <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12px] text-emerald-700">{notice}</p>}
 
-      <div className={`grid gap-6 ${canCreate ? 'lg:grid-cols-3' : 'grid-cols-1'}`}>
+      <div className={`grid items-start gap-6 ${canCreate ? 'lg:grid-cols-3' : ''}`}>
         {canCreate && (
-          <div className="lg:col-span-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 h-fit">
-            <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2"><PlusCircle size={18} className="text-teal-600" />Generate Unit Code</h3>
-            <form onSubmit={handleCreateCode} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1">Select Purchase Batch</label>
-                <select required value={createForm.purchase_id} onChange={e => setCreateForm({...createForm, purchase_id: e.target.value, quantity: ''})} className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 text-sm">
-                  <option value="">Choose a funded purchase...</option>
-                  {eligiblePurchases.map(p => <option key={p.id} value={p.id}>{p.reference} ({p.product.name}) - {p.quantity_unallocated} free</option>)}
-                </select>
-                {eligiblePurchases.length === 0 && <p className="text-[11px] text-amber-600 mt-1">No approved purchases with free stock.</p>}
-              </div>
-              {selectedPurchase && (
-                <div className="bg-slate-50 p-3 rounded-lg text-xs text-slate-600 border border-slate-100">
-                  <p>Cost: ₦{Number(selectedPurchase.unit_cost).toLocaleString()} / unit</p>
-                  <p>Price: ₦{Number(selectedPurchase.active_price!.selling_price).toLocaleString()}</p>
+          <div className="lg:col-span-1">
+            <Panel title="Generate unit code" subtitle="Creates a code from a funded purchase and sends the stock to a branch.">
+              <form onSubmit={handleCreateCode} className="space-y-4">
+                <div>
+                  <label className="mb-1 block text-[12px] font-medium text-slate-600">Funded purchase</label>
+                  <select
+                    required
+                    value={createForm.purchase_id}
+                    onChange={e => setCreateForm({ ...createForm, purchase_id: e.target.value, quantity: '' })}
+                    className="form-input"
+                  >
+                    <option value="">Choose a funded purchase</option>
+                    {eligiblePurchases.map(p => (
+                      <option key={p.id} value={p.id}>{p.reference} ({p.product.name}), {p.quantity_unallocated} free</option>
+                    ))}
+                  </select>
+                  {eligiblePurchases.length === 0 && (
+                    <p className="mt-1 text-[11px] text-amber-700">No approved purchases with free stock.</p>
+                  )}
                 </div>
-              )}
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1">Assign to Location (Branch/Warehouse)</label>
-                <select required value={createForm.location_id} onChange={e => setCreateForm({...createForm, location_id: e.target.value})} className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 text-sm">
-                  <option value="">Choose location...</option>
-                  {locations.map(l => <option key={l.id} value={l.id}>{l.code} - {l.name}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1">Quantity {selectedPurchase && `(Max ${selectedPurchase.quantity_unallocated})`}</label>
-                <input type="number" min={1} max={selectedPurchase?.quantity_unallocated} required value={createForm.quantity} onChange={e => setCreateForm({...createForm, quantity: e.target.value})} className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 text-sm" placeholder="e.g. 10" />
-              </div>
-              <button type="submit" disabled={busy || !selectedPurchase} className="w-full h-10 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg flex items-center justify-center gap-2 disabled:opacity-50 text-sm">
-                {busy ? <Loader2 className="animate-spin" size={16} /> : 'Generate Code'}
-              </button>
-            </form>
+
+                {selectedPurchase && (
+                  <div className="space-y-0.5 rounded-lg bg-slate-50 px-3 py-2.5 text-[12px] text-slate-600">
+                    <p className="tabular-nums">Cost: {naira(selectedPurchase.unit_cost)} per unit</p>
+                    <p className="tabular-nums">Price: {naira(selectedPurchase.active_price!.selling_price)}</p>
+                  </div>
+                )}
+
+                <div>
+                  <label className="mb-1 block text-[12px] font-medium text-slate-600">Send to branch or warehouse</label>
+                  <select
+                    required
+                    value={createForm.location_id}
+                    onChange={e => setCreateForm({ ...createForm, location_id: e.target.value })}
+                    className="form-input"
+                  >
+                    <option value="">Choose a location</option>
+                    {locations.map(l => <option key={l.id} value={l.id}>{l.code} - {l.name}</option>)}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[12px] font-medium text-slate-600">
+                    Quantity{selectedPurchase ? ` (max ${selectedPurchase.quantity_unallocated})` : ''}
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={selectedPurchase?.quantity_unallocated}
+                    required
+                    value={createForm.quantity}
+                    onChange={e => setCreateForm({ ...createForm, quantity: e.target.value })}
+                    className="form-input"
+                    placeholder="e.g. 10"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={busy || !selectedPurchase}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--surface-primary)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--surface-primary-hover)] disabled:opacity-60"
+                >
+                  {busy ? <Loader2 className="animate-spin" size={16} /> : 'Generate code'}
+                </button>
+              </form>
+            </Panel>
           </div>
         )}
 
-        <div className={`bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden ${canCreate ? 'lg:col-span-2' : ''}`}>
-          <table className="w-full text-left text-sm text-slate-600">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500 font-semibold border-b border-slate-200">
-              <tr>
-                <th className="px-6 py-4">Product</th>
-                <th className="px-6 py-4">Location</th>
-                <th className="px-6 py-4">Price</th>
-                <th className="px-6 py-4 text-center">Qty</th>
-                <th className="px-6 py-4">Code</th>
-                <th className="px-6 py-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredCodes.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50 transition">
-                  <td className="px-6 py-4 font-medium text-slate-900">{item.product.name}</td>
-                  <td className="px-6 py-4 text-xs">{item.location.code}</td>
-                  <td className="px-6 py-4 font-semibold text-teal-700">₦{Number(item.price).toLocaleString()}</td>
-                  <td className="px-6 py-4 text-center">
-                    <span className="inline-flex items-center justify-center px-2 py-1 rounded bg-slate-100 font-semibold text-slate-700 text-xs">{item.quantity_remaining} / {item.quantity_received}</span>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className="font-mono text-xs font-semibold bg-teal-50 text-teal-800 px-2 py-1 rounded border border-teal-100">{item.code}</span>
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="flex items-center justify-end gap-3">
-                      {!item.receipt_confirmed_at && (
-                        <button onClick={() => handleCountIn(item)} className="text-xs font-bold text-amber-600 hover:text-amber-800">Count In</button>
-                      )}
-                      <button
-                        onClick={() => navigate(`/dashboard/sales-terminal?code=${item.code}`)}
-
-                        disabled={!item.receipt_confirmed_at || item.available_quantity === 0 || item.status !== 'OPEN'}
-                        className="text-xs font-bold text-teal-600 hover:text-teal-800 disabled:opacity-50"
-                      >
-                        Sell
-                      </button>
-                      <button onClick={() => handleStopSales(item.id)} disabled={item.status !== 'OPEN'} className="text-slate-400 hover:text-red-600 disabled:opacity-30" title="Stop Sales"><ShieldAlert size={16} /></button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filteredCodes.length === 0 && (
-                <tr><td colSpan={6} className="px-6 py-12 text-center text-slate-400"><Package size={32} className="mx-auto mb-2 opacity-50" />No unit codes found.</td></tr>
+        <div className={`min-w-0 space-y-6 ${canCreate ? 'lg:col-span-2' : ''}`}>
+          {canCreate && (
+            <Panel
+              title="Purchase orders"
+              subtitle="Approved orders from procurement. Count stock in when the goods arrive."
+            >
+              {ordersUnavailable ? (
+                <EmptyNote text="Purchase orders are not available to this account yet." />
+              ) : (
+                <DataTable
+                  columns={orderColumns}
+                  rows={openOrders}
+                  rowKey={(o) => o.id}
+                  empty="No approved purchase orders yet."
+                />
               )}
-            </tbody>
-          </table>
+            </Panel>
+          )}
+
+          <Panel title="Unit codes">
+            <DataTable
+              columns={codeColumns}
+              rows={filteredCodes}
+              rowKey={(c) => c.id}
+              empty="No unit codes found."
+            />
+          </Panel>
         </div>
       </div>
     </div>
