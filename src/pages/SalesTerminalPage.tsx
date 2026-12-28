@@ -1,14 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Minus, Plus, Trash2 } from 'lucide-react'
-import api from '../api/client'
 import { getCustomers, type CustomerSummary } from '../api/customers'
-import { getProducts, type Product } from '../api/products'
 import { getMyStaffProfile } from '../api/profile'
 import { addCartLine, checkoutCart, getUnitCodes, openCart, removeCartLine, type Cart, type SalesOrder, type UnitCode } from '../api/unitcodes'
 import ConfirmPayment from '../components/ConfirmPayment'
 
 const naira = (v: string | number | null) => `₦${Number(v ?? 0).toLocaleString('en-NG', { minimumFractionDigits: 2 })}`
-const image = (path: string) => new URL(new URL(path, window.location.origin).pathname, new URL(api.defaults.baseURL ?? '/', window.location.origin)).href
 const TIER = { BASE: 'Base price', RETAIL: 'Retail price', WHOLESALE: 'Wholesale price' }
 const GREEN = 'rounded-lg bg-emerald-700 font-semibold text-white hover:bg-emerald-800 disabled:opacity-50'
 
@@ -20,7 +17,6 @@ function message(err: unknown) {
 export default function SalesTerminalPage() {
   const [branch, setBranch] = useState<{ id: string; name: string } | null>(null)
   const [codes, setCodes] = useState<UnitCode[]>([])
-  const [products, setProducts] = useState<Product[]>([])
   const [customers, setCustomers] = useState<CustomerSummary[]>([])
   const [search, setSearch] = useState('')
   const [name, setName] = useState('')
@@ -42,7 +38,6 @@ export default function SalesTerminalPage() {
         return loadCodes(profile.workplace.id)
       })
       .catch((err) => setError(message(err)))
-    getProducts().then(setProducts).catch(() => {})
     getCustomers().then(setCustomers).catch(() => {})
   }, [])
 
@@ -88,7 +83,6 @@ export default function SalesTerminalPage() {
   const find = search.trim().toLowerCase()
   const shown = codes.filter((c) => `${c.product.name} ${c.code}`.toLowerCase().includes(find))
   const ready = !!branch && !busy && (!!cart || !!name.trim() || !!customerId)
-  const picture = (id: string) => products.find((p) => String(p.id) === String(id))?.image
   const locked = !!cart
 
   return (
@@ -108,13 +102,10 @@ export default function SalesTerminalPage() {
           <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
             {shown.map((c) => (
               <li key={c.id} className="flex flex-col rounded-lg border border-slate-200 p-2">
-                <div className="flex h-24 items-center justify-center rounded bg-slate-50 text-2xl font-semibold text-slate-300">
-                  {picture(c.product.id) ? <img src={image(picture(c.product.id)!)} alt="" className="h-full w-full object-contain" /> : c.product.name.charAt(0)}
-                </div>
-                <p className="mt-2 text-sm font-semibold text-slate-900">{c.product.name}</p>
+                <p className="text-sm font-semibold text-slate-900">{c.product.name}</p>
                 <p className="text-xs text-slate-500" title={c.code}>Unit {c.code.slice(0, 8)}</p>
                 <p className="text-base font-bold text-emerald-700">{naira(c.price)}</p>
-                <p className="mb-2 text-xs text-slate-500">Stock: {c.available_quantity} {c.unit_of_measure.code}</p>
+                <p className="mb-2 text-xs text-slate-500">Quantity: {c.available_quantity} {c.unit_of_measure.code}</p>
                 <button type="button" disabled={!ready || c.available_quantity < 1} onClick={() => add(c.product.id)} className={`${GREEN} mt-auto py-2 text-sm`}>Add</button>
               </li>
             ))}
