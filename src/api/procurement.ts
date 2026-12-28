@@ -3,6 +3,7 @@ import api from './client'
 export interface POLine {
   id: string
   product: string
+  product_id: string
   unit: string
   quantity_ordered: number
   quantity_received: number

@@ -5,21 +5,26 @@ import { useProcurement } from './ProcurementFrame'
 import { BUTTON_SECONDARY, CARD, INPUT, RAISE_ROLES } from './shared'
 
 export default function ProductsPage() {
-  const { products, purchases, suppliers, profile } = useProcurement()
+  const { products, purchases, orders, suppliers, profile } = useProcurement()
   const [search, setSearch] = useState('')
   const [supplierId, setSupplierId] = useState('')
   const canRaise = RAISE_ROLES.includes(profile.primary_role)
 
-  // Suppliers each product has been bought from, taken from recorded purchases.
+  // Suppliers each product has been bought from or ordered from (cancelled orders excluded).
   const suppliersByProduct = useMemo(() => {
     const byProduct = new Map<string, Map<string, string>>()
-    for (const purchase of purchases) {
-      const bySupplier = byProduct.get(purchase.product.id) ?? new Map<string, string>()
-      bySupplier.set(purchase.supplier.id, purchase.supplier.name)
-      byProduct.set(purchase.product.id, bySupplier)
+    const add = (productId: string, supplier: { id: string; name: string }) => {
+      const bySupplier = byProduct.get(productId) ?? new Map<string, string>()
+      bySupplier.set(supplier.id, supplier.name)
+      byProduct.set(productId, bySupplier)
+    }
+    for (const purchase of purchases) add(purchase.product.id, purchase.supplier)
+    for (const order of orders) {
+      if (order.status === 'CANCELLED') continue
+      for (const line of order.lines) add(line.product_id, order.supplier)
     }
     return byProduct
-  }, [purchases])
+  }, [purchases, orders])
 
   const selectedSupplier = suppliers.find((supplier) => supplier.id === supplierId) ?? null
 
@@ -89,7 +94,7 @@ export default function ProductsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3 text-sm text-slate-600">
           <p>
             <span className="font-medium text-slate-900">{visible.length}</span>{' '}
-            {visible.length === 1 ? 'product' : 'products'} bought from {selectedSupplier.name}
+            {visible.length === 1 ? 'product' : 'products'} supplied by {selectedSupplier.name}
           </p>
           {canRaise && (
             <Link to={raiseLink()} className={BUTTON_SECONDARY}>
@@ -104,7 +109,7 @@ export default function ProductsPage() {
       ) : visible.length === 0 ? (
         <p className="px-5 py-12 text-center text-sm text-slate-500">
           {selectedSupplier
-            ? `No products have been bought from ${selectedSupplier.name} yet.`
+            ? `No products have been supplied by ${selectedSupplier.name} yet.`
             : 'No products match your search.'}
         </p>
       ) : (
@@ -116,7 +121,7 @@ export default function ProductsPage() {
                 <th className="px-3 py-2.5 font-medium">Brand</th>
                 <th className="px-3 py-2.5 font-medium">Category</th>
                 <th className="px-3 py-2.5 font-medium">Base unit</th>
-                <th className="px-3 py-2.5 font-medium">Bought from</th>
+                <th className="px-3 py-2.5 font-medium">Suppliers</th>
                 <th className="px-5 py-2.5 text-right font-medium">Order</th>
               </tr>
             </thead>
@@ -132,7 +137,7 @@ export default function ProductsPage() {
                     <td className="px-3 py-3 text-slate-700">{product.brand_name ?? '—'}</td>
                     <td className="px-3 py-3 text-slate-700">{product.category_name ?? '—'}</td>
                     <td className="px-3 py-3 text-slate-700">{product.base_unit_name}</td>
-                    <td className="px-3 py-3 text-slate-600">{boughtFrom || 'No purchases yet'}</td>
+                    <td className="px-3 py-3 text-slate-600">{boughtFrom || 'No orders or purchases yet'}</td>
                     <td className="px-5 py-3 text-right">
                       {canRaise &&
                         (product.status === 'ACTIVE' ? (
