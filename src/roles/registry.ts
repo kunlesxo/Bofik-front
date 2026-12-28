@@ -99,7 +99,7 @@ export const ROLE_NAV: Record<string, NavGroup[]> = {
     group('OVERVIEW', ['dashboard', 'overview', 'performance']),
     group('SALES & STOCK', ['unitCodes', 'sales', 'inventory', 'brands', 'branches']),
     group('FINANCE', ['payments', 'transactions', 'reports']),
-    group('PEOPLE', ['staff', 'handovers', 'notifications']),
+    group('PEOPLE', ['staff', 'assignments', 'handovers', 'notifications']),
     group(
       'MORE',
       [
@@ -116,7 +116,7 @@ export const ROLE_NAV: Record<string, NavGroup[]> = {
     ]),
     group('COMMERCIAL', ['sales', 'orders', 'customers', 'products', 'brands']),
     group('FINANCE', ['reports']),
-    group('PEOPLE', ['staff', 'handovers', 'notifications']),
+    group('PEOPLE', ['staff', 'assignments', 'handovers', 'notifications']),
   ],
   'Technology Room': [
     group('TECHNOLOGY', ['dashboard', 'overview', 'unitCodes', 'procurement', 'products', 'brands']),
