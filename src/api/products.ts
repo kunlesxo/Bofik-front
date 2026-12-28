@@ -3,7 +3,7 @@ import api from './client'
 import { requestConfig, toRequestBody } from './formData'
 
 export type ProductStatus = 'ACTIVE' | 'INACTIVE' | 'DISCONTINUED'
-export type ProductUnitCode = 'CARTON' | 'BAG'
+export type ProductUnitCode = 'CARTON' | 'BAG' | 'KEG'
 
 // ─── Brand ──────────────────────────────────────────────
 
