@@ -129,14 +129,14 @@ export default function AssignmentsPage() {
   const isMine = (a: StaffAssignment) =>
     !!me && !!a.assigned_by && a.assigned_by.id === me.user_id
 
-  async function run(action: () => Promise<unknown>, success: string) {
+  async function run(action: () => Promise<unknown>, success: string | (() => string)) {
     setBusy(true)
     setError(null)
     setNotice(null)
     try {
       await action()
       await reload()
-      setNotice(success)
+      setNotice(typeof success === 'function' ? success() : success)
       setDecisionReason('')
     } catch (err) {
       setError(errorText(err))
@@ -151,17 +151,25 @@ export default function AssignmentsPage() {
       setError('Choose a staff member and a location.')
       return
     }
+    let status = ''
     run(
-      () =>
-        requestAssignment({
+      async () => {
+        const created = await requestAssignment({
           staff_id: form.staff_id,
           location_id: form.location_id,
           assignment_type: form.assignment_type,
           start_date: form.start_date,
           end_date: form.end_date || null,
           reason: form.reason,
-        }),
-      'Assignment requested. A different manager must approve it.',
+        })
+        status = created.status
+      },
+      () =>
+        status === 'PENDING'
+          ? 'Assignment requested. A different manager must approve it.'
+          : status === 'APPROVED'
+            ? 'Staff assigned. It starts on the date you chose.'
+            : 'Staff assigned.',
     )
     setForm((f) => ({ ...f, reason: '', end_date: '' }))
   }
@@ -273,7 +281,7 @@ export default function AssignmentsPage() {
         </Panel>
 
         <div className="space-y-6">
-          <Panel title="Request an assignment" subtitle="A different manager must approve before it takes effect">
+          <Panel title="Assign staff" subtitle="Choose who goes where, and from when">
             <form onSubmit={submitRequest} className="space-y-3">
               <label className="block text-[11px] font-semibold text-slate-500">
                 Staff member
