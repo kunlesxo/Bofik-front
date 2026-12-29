@@ -1,6 +1,7 @@
 import { Link, useOutletContext } from 'react-router-dom'
 import { Building2, MapPin, Warehouse } from 'lucide-react'
 
+import StaffCheckIn from '../components/StaffCheckIn'
 import type { StaffProfile } from '../api/profile'
 import type { OrganizationalLocation } from '../api/locations'
 import { WidgetGrid } from '../dashboards/shared/DashboardRenderer'
@@ -138,6 +139,8 @@ export default function OperationsPage() {
           ) : undefined
         }
       />
+
+      <StaffCheckIn />
 
       <WidgetGrid widgets={[WIDGETS[0]]} snapshot={snapshot} />
 

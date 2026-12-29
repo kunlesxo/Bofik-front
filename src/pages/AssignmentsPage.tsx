@@ -85,7 +85,8 @@ export default function AssignmentsPage() {
   const [decisionReason, setDecisionReason] = useState('')
 
   const [form, setForm] = useState({
-    staff_id: '',
+    // Arriving from the Operations page preselects the person.
+    staff_id: new URLSearchParams(window.location.search).get('staff') ?? '',
     location_id: '',
     assignment_type: 'PRIMARY' as AssignmentType,
     start_date: today(),
