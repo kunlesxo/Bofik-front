@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRightLeft } from 'lucide-react'
 import type { StaffProfile } from '../../api/profile'
+import StaffCheckIn from '../../components/StaffCheckIn'
 import DashboardRenderer from '../shared/DashboardRenderer'
 import { OPERATIONS_MANAGER } from '../shared/specs'
 
@@ -20,6 +21,7 @@ export default function OperationsManagerDashboard({
           Assign staff to a location
         </Link>
       </div>
+      <StaffCheckIn />
       <DashboardRenderer profile={profile} spec={OPERATIONS_MANAGER} />
     </div>
   )

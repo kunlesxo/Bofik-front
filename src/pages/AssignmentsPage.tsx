@@ -296,7 +296,7 @@ export default function AssignmentsPage() {
                     .filter((s) => s.user_id !== me?.user_id)
                     .map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.employee_number} · {s.job_title}
+                        {s.name || s.email} · {s.employee_number} · {s.job_title}
                       </option>
                     ))}
                 </select>

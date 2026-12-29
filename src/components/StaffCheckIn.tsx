@@ -40,7 +40,7 @@ export default function StaffCheckIn() {
           <li key={s.id} className="flex items-center gap-3 py-2">
             <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${online.has(String(s.user_id)) ? 'bg-green-500' : 'bg-slate-300'}`} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-slate-900">{s.email}</span>
+              <span className="block truncate text-sm font-semibold text-slate-900">{s.name || s.email}</span>
               <span className="text-xs text-slate-500">{[s.employee_number, s.job_title || s.department, online.has(String(s.user_id)) ? 'Checked in' : 'Offline'].filter(Boolean).join(' · ')}</span>
             </span>
             {stateOf(s.id) === 'waiting'

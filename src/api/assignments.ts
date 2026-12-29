@@ -56,6 +56,7 @@ export interface AssignmentOptions {
     id: string
     user_id: string
     employee_number: string
+    name?: string
     email: string
     department: string
     job_title: string
