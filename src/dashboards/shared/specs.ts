@@ -1,4 +1,5 @@
 import {
+  ArrowRightLeft,
   Activity,
   BarChart3,
   Boxes,
@@ -193,6 +194,7 @@ export const GENERAL_MANAGER: DashboardSpec = {
     chips: ['Company-wide view'],
     actions: [
       { label: 'Operations', path: '/dashboard/operations' },
+      { label: 'Staff assignments', path: '/dashboard/assignments' },
       { label: 'Notifications', path: '/dashboard/notifications' },
     ],
   },
@@ -204,6 +206,7 @@ export const GENERAL_MANAGER: DashboardSpec = {
         { label: 'Active staff', icon: Users, tone: 'violet', metric: 'staffActive' },
         { label: 'Open transfers', icon: Truck, tone: 'blue', metric: 'transfersOpen' },
         { label: 'Needs review', icon: ShieldCheck, tone: 'rose', metric: 'transfersAttention', hint: 'Transfers with problems' },
+        { label: 'Assignments to approve', icon: ArrowRightLeft, tone: 'amber', metric: 'assignmentsAwaitingApproval', hint: 'Staff requests waiting for a decision' },
       ],
     },
     {
