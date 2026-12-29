@@ -9,12 +9,17 @@ export default function StaffCheckIn() {
   const [staff, setStaff] = useState<AssignmentOptions['staff'] | null>(null)
   const [assignments, setAssignments] = useState<StaffAssignment[]>([])
   const [online, setOnline] = useState<Set<string>>(new Set())
-  const [hidden, setHidden] = useState(false)
+  const [problem, setProblem] = useState('')
 
   useEffect(() => {
     Promise.all([getAssignmentOptions(), getAssignments()])
       .then(([options, list]) => { setStaff(options.staff); setAssignments(list) })
-      .catch(() => setHidden(true))
+      .catch((err) => {
+        const status = err?.response?.status
+        setProblem(status === 403
+          ? 'This account may not manage staff assignments (403). Sign in as Operations Manager, or re-run the role setup.'
+          : `Could not load staff (${status ?? 'server not reached'}). Check the backend is running.`)
+      })
     const check = () => api.get<{ id: string }[]>('accounts/staff/online/')
       .then((r) => setOnline(new Set(r.data.map((p) => String(p.id))))).catch(() => {})
     check()
@@ -22,7 +27,13 @@ export default function StaffCheckIn() {
     return () => clearInterval(timer)
   }, [])
 
-  if (hidden || !staff) return null
+  if (problem || !staff) {
+    return (
+      <Panel title="Staff waiting for assignment">
+        <p role="status" className="text-sm text-slate-600">{problem || 'Loading staff…'}</p>
+      </Panel>
+    )
+  }
 
   const stateOf = (id: string) => {
     const mine = assignments.filter((a) => a.staff?.id === id)
