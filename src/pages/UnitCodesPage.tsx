@@ -207,6 +207,7 @@ export default function UnitCodesPage() {
                 <th className="px-6 py-4">Price</th>
                 <th className="px-6 py-4 text-center">Qty</th>
                 <th className="px-6 py-4">Code</th>
+                <th className="px-6 py-4">Purchase order</th>
                 <th className="px-6 py-4 text-right">Action</th>
               </tr>
             </thead>
@@ -222,6 +223,7 @@ export default function UnitCodesPage() {
                   <td className="px-6 py-4">
                     <span className="font-mono text-xs font-semibold bg-teal-50 text-teal-800 px-2 py-1 rounded border border-teal-100">{item.code}</span>
                   </td>
+                  <td className="px-6 py-4 font-mono text-xs text-slate-700">{item.purchase?.reference ?? '—'}</td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-3">
                       {!item.receipt_confirmed_at && (
@@ -241,7 +243,7 @@ export default function UnitCodesPage() {
                 </tr>
               ))}
               {filteredCodes.length === 0 && (
-                <tr><td colSpan={6} className="px-6 py-12 text-center text-slate-400"><Package size={32} className="mx-auto mb-2 opacity-50" />No unit codes found.</td></tr>
+                <tr><td colSpan={7} className="px-6 py-12 text-center text-slate-400"><Package size={32} className="mx-auto mb-2 opacity-50" />No unit codes found.</td></tr>
               )}
             </tbody>
           </table>

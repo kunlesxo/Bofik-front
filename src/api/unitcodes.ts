@@ -18,6 +18,7 @@ export interface UnitCode {
   unit_of_measure: { id: number; code: string }
   origin: string
   source_code: string | null
+  purchase?: { id: string; reference: string } | null
   quantity_received: number
   quantity_remaining: number
   quantity_reserved: number

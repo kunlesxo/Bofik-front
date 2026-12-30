@@ -517,6 +517,7 @@ function TableWidget({
             ),
           },
           { header: 'Product', cell: (u) => u.product.name },
+          { header: 'Purchase order', cell: (u) => u.purchase?.reference ?? '—' },
           { header: 'Branch', cell: (u) => u.location.name },
           {
             header: 'Available',

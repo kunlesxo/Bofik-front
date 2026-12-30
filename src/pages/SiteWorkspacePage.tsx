@@ -235,6 +235,7 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
 
   const awaitingColumns: Column<UnitCode>[] = [
     { header: 'Code', cell: (c) => <div><p className="font-semibold">{c.code}</p><p className="text-[11px] text-slate-400">{c.product.name}</p></div> },
+    { header: 'Purchase order', cell: (c) => c.purchase?.reference ?? '—' },
     { header: 'Expected', cell: (c) => c.quantity_received.toLocaleString() },
     {
       header: 'Count in',

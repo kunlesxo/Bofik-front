@@ -166,6 +166,7 @@ export default function StockIntakePage() {
 
   const awaitingColumns: Column<UnitCode>[] = [
     { header: 'Code', cell: (c) => <div><p className="font-semibold text-slate-800">{c.code}</p><p className="text-[11px] text-slate-400">{c.product.name}</p></div> },
+    { header: 'Purchase order', cell: (c) => c.purchase?.reference ?? '—' },
     { header: 'Expected', cell: (c) => `${c.quantity_received.toLocaleString()} ${c.unit_of_measure.code.toLowerCase()}` },
     {
       header: 'Count in',
