@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Tags, Search, Loader2, Package, ShieldAlert, RefreshCw, PlusCircle } from 'lucide-react'
 import { getUnitCodes, stopUnitSales, createUnitCode, countInUnitCode, type UnitCode } from '../api/unitcodes'
@@ -6,6 +6,9 @@ import { getPurchases, type Purchase } from '../api/purchases'
 import { getLocations, type OrganizationalLocation } from '../api/locations'
 import { getMyStaffProfile } from '../api/profile'
 import { naira } from '../procurement/shared'
+
+// Operations prices a purchase while this page is open, so the list is re-read.
+const PURCHASE_REFRESH_MS = 30_000
 
 export default function UnitCodesPage() {
   const [codes, setCodes] = useState<UnitCode[]>([])
@@ -19,6 +22,24 @@ export default function UnitCodesPage() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const navigate = useNavigate()
+
+  const refreshPurchases = useCallback(async () => {
+    if (role !== 'Technology Room' && role !== 'Owner / Director') return
+    try {
+      setPurchases(await getPurchases())
+    } catch {
+      // Keep the list we have; the next refresh tries again.
+    }
+  }, [role])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => void refreshPurchases(), PURCHASE_REFRESH_MS)
+    window.addEventListener('focus', refreshPurchases)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', refreshPurchases)
+    }
+  }, [refreshPurchases])
 
   async function loadData() {
     setLoading(true)
@@ -89,7 +110,11 @@ export default function UnitCodesPage() {
   const handleCreateCode = async (e: FormEvent) => {
     e.preventDefault()
     const purchase = purchases.find(p => p.id === createForm.purchase_id)
-    if (!purchase || !purchase.active_price) return
+    if (!purchase || !purchase.active_price) {
+      setError('That purchase is not priced yet. Pick it again from the list.')
+      void refreshPurchases()
+      return
+    }
 
     setBusy(true)
     setError(null)
@@ -168,7 +193,7 @@ export default function UnitCodesPage() {
             <form onSubmit={handleCreateCode} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-500 mb-1">Select Purchase Batch</label>
-                <select required value={createForm.purchase_id} onChange={e => setCreateForm({...createForm, purchase_id: e.target.value, quantity: ''})} className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 text-sm">
+                <select required value={createForm.purchase_id} onFocus={() => void refreshPurchases()} onChange={e => setCreateForm({...createForm, purchase_id: e.target.value, quantity: ''})} className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 text-sm">
                   <option value="">Choose a funded purchase...</option>
                   {eligiblePurchases.map(p => <option key={p.id} value={p.id}>{p.reference} ({p.product.name}) - {p.quantity_unallocated} free</option>)}
                 </select>
