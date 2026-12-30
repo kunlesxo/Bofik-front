@@ -184,7 +184,7 @@ export const ROLE_NAV: Record<string, NavGroup[]> = {
     group('UPDATES', ['notifications']),
   ],
   'Procurement Officer': [
-    group('PROCUREMENT', ['dashboard', 'overview', 'purchaseOrders', 'procurement', 'products', 'brands']),
+    group('PROCUREMENT', ['dashboard', 'overview', 'purchaseOrders', 'procurement', 'unitCodes', 'products', 'brands']),
     group('UPDATES', ['notifications']),
   ],
   'Driver / Rider': [
