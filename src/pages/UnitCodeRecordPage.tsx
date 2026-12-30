@@ -9,7 +9,7 @@ import type { Tone } from '../ui/tones'
 type UnitCodeRecord = UnitCode & {
   purchase: { reference: string; supplier: string; purchase_date: string; total_cost: string; unit_cost: string } | null
   price_submission: { selling_price: string; submitted_by: string; submitted_at: string } | null
-  count: { counted_quantity: number; confirmed_at: string; confirmed_by: string | null } | null
+  count: { counted_quantity: number; confirmed_at: string; confirmed_by: string | null; driver_number: string; plate_number: string } | null
   source_code: { id: string; code: string; location: string } | null
   sent_on: Array<{ id: string; code: string; location: string; quantity_received: number; created_at: string }>
   sales: Array<{ order: string; customer: string; quantity: number; unit_price: string; line_total: string; order_status: string; payment_status: string; released_at: string | null; payments?: Array<{ reference: string }>; other_items?: Array<{ product: string; quantity: number }> }>
@@ -213,6 +213,8 @@ export default function UnitCodeRecordPage() {
               <Field label="Counted" value={record.count.counted_quantity.toLocaleString()} />
               <Field label="Counted by" value={record.count.confirmed_by} />
               <Field label="Counted at" value={new Date(record.count.confirmed_at).toLocaleString('en-NG')} />
+              <Field label="Driver number" value={record.count.driver_number} />
+              <Field label="Plate number" value={record.count.plate_number} />
             </div>
           ) : (
             <p className="text-[13px] text-amber-700">Not counted in yet.</p>

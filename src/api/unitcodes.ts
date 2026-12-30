@@ -135,8 +135,16 @@ export async function createUnitCode(payload: CreateUnitCodePayload): Promise<Un
   return response.data
 }
 
-export async function countInUnitCode(id: string, counted_quantity: number, notes: string = ''): Promise<UnitCode> {
-  const response = await api.post<UnitCode>(`${BASE}codes/${id}/count/`, { counted_quantity, notes })
+export async function countInUnitCode(
+  id: string,
+  counted_quantity: number,
+  driver_number: string,
+  plate_number: string,
+  notes: string = '',
+): Promise<UnitCode> {
+  const response = await api.post<UnitCode>(`${BASE}codes/${id}/count/`, {
+    counted_quantity, driver_number, plate_number, notes,
+  })
   return response.data
 }
 

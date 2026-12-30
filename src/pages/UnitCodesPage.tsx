@@ -5,6 +5,7 @@ import { getUnitCodes, stopUnitSales, createUnitCode, countInUnitCode, type Unit
 import { getPurchases, type Purchase } from '../api/purchases'
 import { getLocations, type OrganizationalLocation } from '../api/locations'
 import { getMyStaffProfile } from '../api/profile'
+import { naira } from '../procurement/shared'
 
 export default function UnitCodesPage() {
   const [codes, setCodes] = useState<UnitCode[]>([])
@@ -67,8 +68,18 @@ export default function UnitCodesPage() {
       alert('Enter a valid number.')
       return
     }
+    const driver = prompt(`Driver number for ${code.code}:`)
+    if (!driver?.trim()) {
+      alert('The driver number is required.')
+      return
+    }
+    const plate = prompt(`Vehicle plate number for ${code.code}:`)
+    if (!plate?.trim()) {
+      alert('The plate number is required.')
+      return
+    }
     try {
-      await countInUnitCode(code.id, qty, 'Counted at branch')
+      await countInUnitCode(code.id, qty, driver.trim(), plate.trim(), 'Counted at branch')
       loadData()
     } catch (err: any) {
       alert(err.response?.data?.detail || 'Count-in failed')
@@ -103,6 +114,8 @@ export default function UnitCodesPage() {
 
   const eligiblePurchases = purchases.filter(p => p.active_price && p.quantity_unallocated > 0)
   const selectedPurchase = eligiblePurchases.find(p => p.id === createForm.purchase_id)
+  // Delivered and invoiced, but not yet priced and approved, so no unit code can be made from it yet.
+  const waitingForPrice = purchases.filter(p => !p.active_price && p.quantity_unallocated > 0)
 
   if (loading) return <div className="flex h-64 items-center justify-center"><Loader2 className="animate-spin text-teal-600" size={32} /></div>
 
@@ -126,6 +139,27 @@ export default function UnitCodesPage() {
 
       {error && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700 border border-red-200">{error}</div>}
       {notice && <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700 border border-emerald-200">{notice}</div>}
+
+      {canCreate && waitingForPrice.length > 0 && (
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+          <h3 className="font-bold text-slate-900 text-sm mb-2">Deliveries waiting for a price</h3>
+          <ul className="divide-y divide-slate-100 text-sm">
+            {waitingForPrice.map(p => (
+              <li key={p.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  <span className="font-semibold text-slate-900">{p.product.name}</span>{' '}
+                  <span className="text-xs text-slate-500">{p.reference} · {p.quantity_unallocated} {p.unit_of_measure.code}</span>
+                </span>
+                <span className="text-xs text-amber-700">
+                  {p.pending_price
+                    ? `Waiting for Operations approval at ${naira(p.pending_price.selling_price)}`
+                    : 'Waiting for Finance to set the price'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className={`grid gap-6 ${canCreate ? 'lg:grid-cols-3' : 'grid-cols-1'}`}>
         {canCreate && (

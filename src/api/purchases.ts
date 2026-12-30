@@ -24,7 +24,18 @@ export interface Purchase {
   purchase_date: string
   recorded_by: string
   active_price: { id: string; selling_price: string } | null
+  pending_price: PendingPrice | null
   created_at: string
+}
+
+export interface PendingPrice {
+  id: string
+  selling_price: string
+  retail_price: string | null
+  wholesale_price: string | null
+  submitted_by: string
+  submitted_at: string
+  note: string
 }
 
 export async function getSuppliers(): Promise<Supplier[]> {
@@ -66,5 +77,15 @@ export async function submitPrice(purchaseId: string, selling_price: string, not
 
 export async function withdrawPrice(priceId: string, reason: string): Promise<any> {
   const res = await api.post(`purchases/prices/${priceId}/withdraw/`, { reason })
+  return res.data
+}
+
+export async function approvePrice(priceId: string): Promise<unknown> {
+  const res = await api.post(`purchases/prices/${priceId}/approve/`)
+  return res.data
+}
+
+export async function rejectPrice(priceId: string, reason: string): Promise<unknown> {
+  const res = await api.post(`purchases/prices/${priceId}/reject/`, { reason })
   return res.data
 }
