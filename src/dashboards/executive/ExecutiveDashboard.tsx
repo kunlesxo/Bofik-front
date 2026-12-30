@@ -29,7 +29,12 @@ export default function ExecutiveDashboard({ profile }: { profile: StaffProfile 
   const [branch, setBranch] = useState('')
   const [branches, setBranches] = useState<OrganizationalLocation[]>([])
   const [report, setReport] = useState<DailySalesReport | null>(null)
-  const [feed, setFeed] = useState<ActivityEvent[]>([])
+  // Events are stored with the branch they were loaded for, so a switch never shows another branch's feed.
+  const [feedState, setFeedState] = useState<{ branch: string; events: ActivityEvent[] }>({
+    branch: '',
+    events: [],
+  })
+  const feed = feedState.branch === branch ? feedState.events : []
   const [checkedAt, setCheckedAt] = useState<Date | null>(null)
   const [error, setError] = useState('')
   const [traceId, setTraceId] = useState<string | null>(null)
@@ -42,7 +47,8 @@ export default function ExecutiveDashboard({ profile }: { profile: StaffProfile 
 
   const loadReport = useCallback(async () => {
     try {
-      setReport(await getDailySalesReport({ date: day, location: branch || undefined }))
+      const data = await getDailySalesReport({ date: day, location: branch || undefined })
+      setReport(data)
       setError('')
     } catch {
       setError('The sales report could not be loaded. It will retry shortly.')
@@ -50,15 +56,25 @@ export default function ExecutiveDashboard({ profile }: { profile: StaffProfile 
   }, [day, branch])
 
   useEffect(() => {
-    void loadReport()
-    const timer = window.setInterval(() => void loadReport(), REPORT_REFRESH_MS)
+    // State is only set inside the response callbacks, never synchronously here.
+    const refresh = () => {
+      getDailySalesReport({ date: day, location: branch || undefined })
+        .then((data) => {
+          setReport(data)
+          setError('')
+        })
+        .catch(() => {
+          setError('The sales report could not be loaded. It will retry shortly.')
+        })
+    }
+    refresh()
+    const timer = window.setInterval(refresh, REPORT_REFRESH_MS)
     return () => window.clearInterval(timer)
-  }, [loadReport])
+  }, [day, branch])
 
   useEffect(() => {
     let cancelled = false
     let newest: string | null = null
-    setFeed([])
 
     async function poll() {
       try {
@@ -70,7 +86,13 @@ export default function ExecutiveDashboard({ profile }: { profile: StaffProfile 
         if (cancelled) return
         if (events.length > 0) {
           newest = events[0].created_at
-          setFeed((previous) => [...events, ...previous].slice(0, FEED_LIMIT))
+          setFeedState((previous) => ({
+            branch,
+            events: [
+              ...events,
+              ...(previous.branch === branch ? previous.events : []),
+            ].slice(0, FEED_LIMIT),
+          }))
           // A new release changes the day's totals, so refresh the report now.
           if (events.some((event) => event.event_type === 'SALE_RELEASED')) {
             void loadReport()
@@ -283,7 +305,7 @@ export default function ExecutiveDashboard({ profile }: { profile: StaffProfile 
         )}
       </section>
 
-      {traceId && <UnitTrace unitCodeId={traceId} onClose={() => setTraceId(null)} />}
+      {traceId && <UnitTrace key={traceId} unitCodeId={traceId} onClose={() => setTraceId(null)} />}
     </div>
   )
 }

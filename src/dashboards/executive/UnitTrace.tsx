@@ -29,8 +29,6 @@ export default function UnitTrace({
 
   useEffect(() => {
     let cancelled = false
-    setUnit(null)
-    setError('')
     getUnitCode(unitCodeId)
       .then((data) => {
         if (!cancelled) setUnit(data)

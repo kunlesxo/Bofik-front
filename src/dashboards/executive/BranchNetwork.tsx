@@ -120,22 +120,45 @@ export default function BranchNetwork() {
     }
   }
 
+  // First load. Loading already starts as true, so nothing is set synchronously here.
   useEffect(() => {
-    void loadLocations()
+    let cancelled = false
+
+    getLocations()
+      .then((data) => {
+        if (!cancelled) setLocations(data)
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setError(
+            'Unable to retrieve organisational locations. Check your connection and access permissions.',
+          )
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // Keep the selected branch synchronised with refreshed backend data.
-  useEffect(() => {
-    if (!selectedBranch) return
+  // Done during render, so no extra effect is needed.
+  const [syncedLocations, setSyncedLocations] = useState(locations)
 
-    const refreshedBranch = locations.find(
-      (location) => location.id === selectedBranch.id,
-    )
+  if (locations !== syncedLocations) {
+    setSyncedLocations(locations)
+
+    const refreshedBranch = selectedBranch
+      ? locations.find((location) => location.id === selectedBranch.id)
+      : undefined
 
     if (refreshedBranch) {
       setSelectedBranch(refreshedBranch)
     }
-  }, [locations])
+  }
 
   const headOffices = useMemo(
     () => locations.filter((item) => item.location_type === 'HEAD_OFFICE'),
@@ -913,7 +936,7 @@ function BranchDetail({
         </div>
 
         {(activeSection === 'Overview' || activeSection === 'Sales') && (
-          <BranchSales branchId={branch.id} />
+          <BranchSales key={branch.id} branchId={branch.id} />
         )}
 
         {activeSection === 'Sales' ? null : activeSection === 'Overview' ? (

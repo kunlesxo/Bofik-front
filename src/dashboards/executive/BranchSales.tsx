@@ -11,7 +11,6 @@ export default function BranchSales({ branchId }: { branchId: string }) {
 
   useEffect(() => {
     let live = true
-    setDays(null)
     async function load() {
       try {
         const dates = Array.from({ length: 7 }, (_, i) => iso(new Date(Date.now() - (6 - i) * 86400000)))
