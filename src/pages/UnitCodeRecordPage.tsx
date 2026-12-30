@@ -12,7 +12,7 @@ type UnitCodeRecord = UnitCode & {
   count: { counted_quantity: number; confirmed_at: string; confirmed_by: string | null } | null
   source_code: { id: string; code: string; location: string } | null
   sent_on: Array<{ id: string; code: string; location: string; quantity_received: number; created_at: string }>
-  sales: Array<{ order: string; customer: string; quantity: number; unit_price: string; line_total: string; order_status: string; payment_status: string; released_at: string | null }>
+  sales: Array<{ order: string; customer: string; quantity: number; unit_price: string; line_total: string; order_status: string; payment_status: string; released_at: string | null; payments?: Array<{ reference: string }>; other_items?: Array<{ product: string; quantity: number }> }>
   transactions: Array<{ reference: string; order: string; customer: string; amount: string; received_at: string; source: 'dev_confirmation' | 'bank'; matched_by: string | null }>
   adjustments: Array<{ quantity_change: number; reason: string; status: string; requested_by: string; decided_by: string | null; requested_at: string }>
   events: Array<{ id: number; event_type: string; quantity_change: number; remaining_after: number; reason: string; reference: string; actor: string; created_at: string }>
@@ -130,6 +130,8 @@ export default function UnitCodeRecordPage() {
     { header: 'Price', cell: (s) => naira(s.unit_price) },
     { header: 'Total', cell: (s) => naira(s.line_total) },
     { header: 'Payment', cell: (s) => s.payment_status.toLowerCase().replace('_', ' ') },
+    { header: 'Payment reference', cell: (s) => <span className="font-mono text-[11px]">{s.payments?.map((p) => p.reference).join(', ') || '—'}</span> },
+    { header: 'Also on this order', cell: (s) => <span className="text-[11px] text-slate-600">{s.other_items?.map((i) => `${i.quantity} × ${i.product}`).join(', ') || '—'}</span> },
     { header: 'Released', cell: (s) => s.released_at ? new Date(s.released_at).toLocaleDateString('en-NG') : '—' },
   ]
 
@@ -233,7 +235,7 @@ export default function UnitCodeRecordPage() {
         <Panel title="Successful transactions">
           <DataTable
             columns={transactionColumns}
-            rows={record.transactions}
+            rows={record.transactions ?? []}
             rowKey={(t) => t.reference}
             empty="No successful transactions yet."
           />
