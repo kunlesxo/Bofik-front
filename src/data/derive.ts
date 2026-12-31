@@ -29,6 +29,7 @@ export type MetricKey =
   | 'salesOrdersAwaitingRelease'
   | 'purchaseOrdersOpen'
   | 'suppliers'
+  | 'assignmentsAwaitingApproval'
 
 export type BarMetric =
   | 'stockByLocation'
@@ -76,6 +77,7 @@ export const METRIC_SOURCE: Record<MetricKey, SourceKey> = {
   salesOrdersAwaitingRelease: 'salesOrders',
   purchaseOrdersOpen: 'purchaseOrders',
   suppliers: 'suppliers',
+  assignmentsAwaitingApproval: 'assignments',
 }
 
 export const BAR_SOURCE: Record<BarMetric, SourceKey> = {
@@ -268,6 +270,10 @@ export function metric(key: MetricKey, s: Snapshot): number | null {
     case 'suppliers':
       return s.suppliers?.status === 'ready'
         ? s.suppliers.data.filter((supplier) => supplier.is_active).length
+        : null
+    case 'assignmentsAwaitingApproval':
+      return s.assignments?.status === 'ready'
+        ? s.assignments.data.filter((a) => a.status === 'PENDING').length
         : null
   }
 }
