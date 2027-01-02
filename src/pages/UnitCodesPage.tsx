@@ -1,10 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Tags, Search, Loader2, Package, ShieldAlert, RefreshCw, PlusCircle } from 'lucide-react'
 import { getUnitCodes, stopUnitSales, createUnitCode, countInUnitCode, type UnitCode } from '../api/unitcodes'
 import { getPurchases, type Purchase } from '../api/purchases'
 import { getLocations, type OrganizationalLocation } from '../api/locations'
 import { getMyStaffProfile } from '../api/profile'
+import { naira } from '../procurement/shared'
+
+// Operations prices a purchase while this page is open, so the list is re-read.
+const PURCHASE_REFRESH_MS = 30_000
 
 export default function UnitCodesPage() {
   const [codes, setCodes] = useState<UnitCode[]>([])
@@ -18,6 +22,24 @@ export default function UnitCodesPage() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const navigate = useNavigate()
+
+  const refreshPurchases = useCallback(async () => {
+    if (role !== 'Technology Room' && role !== 'Owner / Director') return
+    try {
+      setPurchases(await getPurchases())
+    } catch {
+      // Keep the list we have; the next refresh tries again.
+    }
+  }, [role])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => void refreshPurchases(), PURCHASE_REFRESH_MS)
+    window.addEventListener('focus', refreshPurchases)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', refreshPurchases)
+    }
+  }, [refreshPurchases])
 
   async function loadData() {
     setLoading(true)
@@ -67,8 +89,18 @@ export default function UnitCodesPage() {
       alert('Enter a valid number.')
       return
     }
+    const driver = prompt(`Driver number for ${code.code}:`)
+    if (!driver?.trim()) {
+      alert('The driver number is required.')
+      return
+    }
+    const plate = prompt(`Vehicle plate number for ${code.code}:`)
+    if (!plate?.trim()) {
+      alert('The plate number is required.')
+      return
+    }
     try {
-      await countInUnitCode(code.id, qty, 'Counted at branch')
+      await countInUnitCode(code.id, qty, driver.trim(), plate.trim(), 'Counted at branch')
       loadData()
     } catch (err: any) {
       alert(err.response?.data?.detail || 'Count-in failed')
@@ -78,7 +110,11 @@ export default function UnitCodesPage() {
   const handleCreateCode = async (e: FormEvent) => {
     e.preventDefault()
     const purchase = purchases.find(p => p.id === createForm.purchase_id)
-    if (!purchase || !purchase.active_price) return
+    if (!purchase || !purchase.active_price) {
+      setError('That purchase is not priced yet. Pick it again from the list.')
+      void refreshPurchases()
+      return
+    }
 
     setBusy(true)
     setError(null)
@@ -103,6 +139,8 @@ export default function UnitCodesPage() {
 
   const eligiblePurchases = purchases.filter(p => p.active_price && p.quantity_unallocated > 0)
   const selectedPurchase = eligiblePurchases.find(p => p.id === createForm.purchase_id)
+  // Delivered and invoiced, but not yet priced and approved, so no unit code can be made from it yet.
+  const waitingForPrice = purchases.filter(p => !p.active_price && p.quantity_unallocated > 0)
 
   if (loading) return <div className="flex h-64 items-center justify-center"><Loader2 className="animate-spin text-teal-600" size={32} /></div>
 
@@ -127,6 +165,27 @@ export default function UnitCodesPage() {
       {error && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700 border border-red-200">{error}</div>}
       {notice && <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700 border border-emerald-200">{notice}</div>}
 
+      {canCreate && waitingForPrice.length > 0 && (
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+          <h3 className="font-bold text-slate-900 text-sm mb-2">Deliveries waiting for a price</h3>
+          <ul className="divide-y divide-slate-100 text-sm">
+            {waitingForPrice.map(p => (
+              <li key={p.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  <span className="font-semibold text-slate-900">{p.product.name}</span>{' '}
+                  <span className="text-xs text-slate-500">{p.reference} · {p.quantity_unallocated} {p.unit_of_measure.code}</span>
+                </span>
+                <span className="text-xs text-amber-700">
+                  {p.pending_price
+                    ? `Waiting for Operations approval at ${naira(p.pending_price.selling_price)}`
+                    : 'Waiting for Finance to set the price'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className={`grid gap-6 ${canCreate ? 'lg:grid-cols-3' : 'grid-cols-1'}`}>
         {canCreate && (
           <div className="lg:col-span-1 bg-white rounded-xl shadow-sm border border-slate-200 p-6 h-fit">
@@ -134,7 +193,7 @@ export default function UnitCodesPage() {
             <form onSubmit={handleCreateCode} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-500 mb-1">Select Purchase Batch</label>
-                <select required value={createForm.purchase_id} onChange={e => setCreateForm({...createForm, purchase_id: e.target.value, quantity: ''})} className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 text-sm">
+                <select required value={createForm.purchase_id} onFocus={() => void refreshPurchases()} onChange={e => setCreateForm({...createForm, purchase_id: e.target.value, quantity: ''})} className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 text-sm">
                   <option value="">Choose a funded purchase...</option>
                   {eligiblePurchases.map(p => <option key={p.id} value={p.id}>{p.reference} ({p.product.name}) - {p.quantity_unallocated} free</option>)}
                 </select>
@@ -173,6 +232,7 @@ export default function UnitCodesPage() {
                 <th className="px-6 py-4">Price</th>
                 <th className="px-6 py-4 text-center">Qty</th>
                 <th className="px-6 py-4">Code</th>
+                <th className="px-6 py-4">Purchase order</th>
                 <th className="px-6 py-4 text-right">Action</th>
               </tr>
             </thead>
@@ -188,6 +248,7 @@ export default function UnitCodesPage() {
                   <td className="px-6 py-4">
                     <span className="font-mono text-xs font-semibold bg-teal-50 text-teal-800 px-2 py-1 rounded border border-teal-100">{item.code}</span>
                   </td>
+                  <td className="px-6 py-4 font-mono text-xs text-slate-700">{item.purchase?.reference ?? '—'}</td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-3">
                       {!item.receipt_confirmed_at && (
@@ -207,7 +268,7 @@ export default function UnitCodesPage() {
                 </tr>
               ))}
               {filteredCodes.length === 0 && (
-                <tr><td colSpan={6} className="px-6 py-12 text-center text-slate-400"><Package size={32} className="mx-auto mb-2 opacity-50" />No unit codes found.</td></tr>
+                <tr><td colSpan={7} className="px-6 py-12 text-center text-slate-400"><Package size={32} className="mx-auto mb-2 opacity-50" />No unit codes found.</td></tr>
               )}
             </tbody>
           </table>

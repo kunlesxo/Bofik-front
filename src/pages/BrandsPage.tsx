@@ -66,6 +66,7 @@ function CodeTable({ codes, placeType }: { codes: UnitCode[]; placeType: Map<str
         <thead className="bg-slate-50 text-xs text-slate-500">
           <tr>
             <th className="px-3 py-2 font-medium">Unit code</th>
+            <th className="px-3 py-2 font-medium">Purchase order</th>
             <th className="px-3 py-2 font-medium">Where</th>
             <th className="px-3 py-2 font-medium">Status</th>
             <th className="px-3 py-2 text-right font-medium">Received</th>
@@ -85,6 +86,7 @@ function CodeTable({ codes, placeType }: { codes: UnitCode[]; placeType: Map<str
                     {c.code}
                   </Link>
                 </td>
+                <td className="px-3 py-2.5 font-mono text-xs text-slate-700">{c.purchase?.reference ?? '—'}</td>
                 <td className="px-3 py-2.5 text-slate-700">
                   {c.location.name}
                   <span className="ml-2 text-xs text-slate-400">{placeType.get(String(c.location.id)) ?? ''}</span>

@@ -61,6 +61,7 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
   const [awaiting, setAwaiting] = useState<UnitCode[]>([])
   const [wanted, setWanted] = useState<Record<string, string>>({})
   const [counts, setCounts] = useState<Record<string, string>>({})
+  const [receipts, setReceipts] = useState<Record<string, { driver: string; plate: string }>>({})
   const [customer, setCustomer] = useState('')
   const [cart, setCart] = useState<Cart | null>(null)
   const [placed, setPlaced] = useState<SalesOrder | null>(null)
@@ -234,18 +235,37 @@ export default function SiteWorkspacePage({ kind }: { kind: Kind }) {
 
   const awaitingColumns: Column<UnitCode>[] = [
     { header: 'Code', cell: (c) => <div><p className="font-semibold">{c.code}</p><p className="text-[11px] text-slate-400">{c.product.name}</p></div> },
+    { header: 'Purchase order', cell: (c) => c.purchase?.reference ?? '—' },
     { header: 'Expected', cell: (c) => c.quantity_received.toLocaleString() },
     {
-      header: 'Counted',
-      cell: (c) => (
-        <div className="flex gap-2">
-          <input type="number" min={0} className="form-input w-24" value={counts[c.id] ?? ''}
-            onChange={(e) => setCounts({ ...counts, [c.id]: e.target.value })} />
-          <button type="button" disabled={busy || !counts[c.id]}
-            onClick={() => run(() => countIn(c.id, Number(counts[c.id])), `${c.code} counted in.`)}
-            className="rounded-md bg-[var(--surface-primary)] px-2.5 py-1 text-[11px] font-semibold text-white disabled:opacity-40">Confirm</button>
-        </div>
-      ),
+      header: 'Count in',
+      cell: (c) => {
+        const receipt = receipts[c.id] ?? { driver: '', plate: '' }
+        const ready = Boolean(counts[c.id]) && receipt.driver.trim() !== '' && receipt.plate.trim() !== ''
+        const updateReceipt = (patch: Partial<{ driver: string; plate: string }>) =>
+          setReceipts({ ...receipts, [c.id]: { ...receipt, ...patch } })
+        return (
+          <div className="flex flex-col gap-1.5">
+            <div className="flex flex-wrap gap-2">
+              <input type="number" min={0} className="form-input w-24" placeholder="Counted"
+                aria-label={`Counted for ${c.code}`} value={counts[c.id] ?? ''}
+                onChange={(e) => setCounts({ ...counts, [c.id]: e.target.value })} />
+              <input className="form-input w-36" placeholder="Driver number" aria-label={`Driver number for ${c.code}`}
+                value={receipt.driver} onChange={(e) => updateReceipt({ driver: e.target.value })} />
+              <input className="form-input w-28" placeholder="Plate number" aria-label={`Plate number for ${c.code}`}
+                value={receipt.plate} onChange={(e) => updateReceipt({ plate: e.target.value })} />
+            </div>
+            <button type="button" disabled={busy || !ready}
+              onClick={() => run(
+                () => countIn(c.id, Number(counts[c.id]), receipt.driver.trim(), receipt.plate.trim()),
+                `${c.code} counted in.`,
+              )}
+              className="self-start rounded-md bg-[var(--surface-primary)] px-2.5 py-1 text-[11px] font-semibold text-white disabled:opacity-40">
+              Confirm
+            </button>
+          </div>
+        )
+      },
     },
   ]
 

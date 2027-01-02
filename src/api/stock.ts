@@ -48,8 +48,16 @@ export async function getAwaitingCount(): Promise<UnitCode[]> {
   return (await api.get<UnitCode[]>('unitcodes/stock/awaiting-count/')).data
 }
 
-export async function countIn(codeId: string, counted: number, notes = ''): Promise<UnitCode> {
-  return (await api.post<UnitCode>(`unitcodes/codes/${codeId}/count/`, { counted_quantity: counted, notes })).data
+export async function countIn(
+  codeId: string,
+  counted: number,
+  driverNumber: string,
+  plateNumber: string,
+  notes = '',
+): Promise<UnitCode> {
+  return (await api.post<UnitCode>(`unitcodes/codes/${codeId}/count/`, {
+    counted_quantity: counted, driver_number: driverNumber, plate_number: plateNumber, notes,
+  })).data
 }
 
 export async function getAdjustments(): Promise<Adjustment[]> {

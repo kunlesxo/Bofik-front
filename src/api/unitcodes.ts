@@ -18,6 +18,7 @@ export interface UnitCode {
   unit_of_measure: { id: number; code: string }
   origin: string
   source_code: string | null
+  purchase?: { id: string; reference: string } | null
   quantity_received: number
   quantity_remaining: number
   quantity_reserved: number
@@ -135,8 +136,16 @@ export async function createUnitCode(payload: CreateUnitCodePayload): Promise<Un
   return response.data
 }
 
-export async function countInUnitCode(id: string, counted_quantity: number, notes: string = ''): Promise<UnitCode> {
-  const response = await api.post<UnitCode>(`${BASE}codes/${id}/count/`, { counted_quantity, notes })
+export async function countInUnitCode(
+  id: string,
+  counted_quantity: number,
+  driver_number: string,
+  plate_number: string,
+  notes: string = '',
+): Promise<UnitCode> {
+  const response = await api.post<UnitCode>(`${BASE}codes/${id}/count/`, {
+    counted_quantity, driver_number, plate_number, notes,
+  })
   return response.data
 }
 
